@@ -45,6 +45,15 @@ import { PrismaLabRepository } from "@/modules/lab/repositories/lab.prisma.repos
 import type { LabRepository } from "@/modules/lab/repositories/lab.repository";
 import { LabService } from "@/modules/lab/services/lab.service";
 import { RadiologyService } from "@/modules/lab/services/radiology.service";
+import { PrismaHrRepository } from "@/modules/hr/repositories/hr.prisma.repository";
+import type { HrRepository } from "@/modules/hr/repositories/hr.repository";
+import { HrService } from "@/modules/hr/services/hr.service";
+import { PrismaAccountsRepository } from "@/modules/accounts/repositories/accounts.prisma.repository";
+import type { AccountsRepository } from "@/modules/accounts/repositories/accounts.repository";
+import { AccountsService } from "@/modules/accounts/services/accounts.service";
+import { PrismaLeadsRepository } from "@/modules/leads/repositories/leads.prisma.repository";
+import type { LeadsRepository } from "@/modules/leads/repositories/leads.repository";
+import { LeadsService } from "@/modules/leads/services/leads.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -60,6 +69,9 @@ export interface TenantRepositories extends CoreRepositories {
   whatsapp: WhatsAppRepository;
   pharmacy: PharmacyRepository;
   lab: LabRepository;
+  hr: HrRepository;
+  accounts: AccountsRepository;
+  leads: LeadsRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -76,6 +88,9 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     whatsapp: new PrismaWhatsAppRepository(db),
     pharmacy: new PrismaPharmacyRepository(db),
     lab: new PrismaLabRepository(db),
+    hr: new PrismaHrRepository(db),
+    accounts: new PrismaAccountsRepository(db),
+    leads: new PrismaLeadsRepository(db),
   };
 }
 
@@ -141,6 +156,9 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     pharmacy: new PharmacyService(repos, uow as never, billing, opd, prescriptions, patients),
     lab,
     radiology,
+    hr: new HrService(repos, uow),
+    accounts: new AccountsService(repos, uow),
+    leads: new LeadsService(repos, uow, messaging, settings),
   };
 }
 

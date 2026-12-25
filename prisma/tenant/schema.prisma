@@ -1222,3 +1222,157 @@ model RadiologyFile {
   createdAt DateTime       @default(now())
   order     RadiologyOrder @relation(fields: [orderId], references: [id])
 }
+
+// =====================================================================
+// Staff (HR), accounts, leads (Phase 8)
+// =====================================================================
+
+model StaffShift {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  staffId     String   @db.Uuid
+  date        DateTime @db.Date
+  startMinute Int
+  endMinute   Int
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([staffId, date])
+}
+
+model Attendance {
+  id        String    @id @default(uuid()) @db.Uuid
+  branchId  String    @db.Uuid
+  staffId   String    @db.Uuid
+  date      DateTime  @db.Date
+  checkIn   DateTime?
+  checkOut  DateTime?
+  note      String?
+  createdBy String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  version   Int       @default(0)
+
+  @@unique([staffId, date])
+}
+
+model SalaryProfile {
+  staffId      String   @id @db.Uuid
+  monthlyPaise Int
+  updatedBy    String
+  updatedAt    DateTime @updatedAt
+}
+
+model SalaryRun {
+  id              String    @id @default(uuid()) @db.Uuid
+  branchId        String    @db.Uuid
+  staffId         String    @db.Uuid
+  month           String
+  daysInMonth     Int
+  daysPresent     Int
+  grossPaise      Int
+  deductionsPaise Int
+  netPaise        Int
+  status          String    @default("PREPARED")
+  preparedBy      String
+  preparedAt      DateTime  @default(now())
+  paidBy          String?
+  paidAt          DateTime?
+  paymentMode     String?
+  reference       String?
+
+  @@unique([staffId, month])
+}
+
+model CommissionRule {
+  id         String   @id @default(uuid()) @db.Uuid
+  doctorId   String   @db.Uuid
+  category   String
+  percentBp  Int
+  active     Boolean  @default(true)
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  @@index([doctorId])
+}
+
+/// One row per billed charge: commission is always traceable to its source charge.
+model CommissionEntry {
+  id          String    @id @default(uuid()) @db.Uuid
+  doctorId    String    @db.Uuid
+  chargeId    String    @unique @db.Uuid
+  ruleId      String    @db.Uuid
+  month       String
+  basePaise   Int
+  percentBp   Int
+  amountPaise Int
+  status      String    @default("ACCRUED")
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([doctorId, month])
+}
+
+model Expense {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  date        DateTime @db.Date
+  category    String
+  amountPaise Int
+  mode        String
+  reference   String?
+  note        String?
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+}
+
+model VendorPayment {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  supplierId  String   @db.Uuid
+  purchaseId  String?  @db.Uuid
+  date        DateTime @db.Date
+  amountPaise Int
+  mode        String
+  reference   String?
+  note        String?
+  idempotencyKey String @unique
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([supplierId])
+}
+
+model Lead {
+  id           String    @id @default(uuid()) @db.Uuid
+  branchId     String    @db.Uuid
+  name         String
+  phone        String?
+  source       String
+  interest     String?
+  status       String    @default("NEW")
+  notes        String?
+  followUpDate DateTime? @db.Date
+  patientId    String?   @db.Uuid
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  version      Int       @default(0)
+
+  @@index([status, followUpDate])
+}
+
+model TreatmentPackage {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  pricePaise  Int
+  services    String[]
+  active      Boolean  @default(true)
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

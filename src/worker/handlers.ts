@@ -38,6 +38,9 @@ export const tenantHandlers: Record<string, TenantJobHandler> = {
     const tomorrow = addDays(istDate(now), 1);
     for (const rx of await services.prescriptions.followUpsOn(tomorrow)) await services.uow.run((r) => services.notifiers.followUp(r, rx));
   },
+  "leads.review-requests": async ({ services, now }) => {
+    await services.leads.sendReviewRequests(addDays(istDate(now), -1));
+  },
   "platform.cleanup": async ({ services, now }) => {
     await services.repos.idempotency.deleteOlderThan(new Date(now.getTime() - 7 * 86_400_000));
   },
@@ -52,4 +55,5 @@ export const schedules: { job: string; cron: string }[] = [
   { job: "whatsapp.relay-outbox", cron: "* * * * *" },
   { job: "whatsapp.reminders", cron: "5 * * * *" },
   { job: "whatsapp.follow-ups", cron: "0 9 * * *" },
+  { job: "leads.review-requests", cron: "0 11 * * *" },
 ];

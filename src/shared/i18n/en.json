@@ -455,6 +455,14 @@
       "criticalNotAcked": "Acknowledge the critical values first",
       "notApproved": "The report is not approved yet",
       "notCritical": "This result is not critical"
+    },
+    "hr": {
+      "checkoutBeforeCheckin": "Check-out must be after check-in",
+      "salaryExists": "Salary for this month already exists",
+      "salaryPaid": "This salary is already paid"
+    },
+    "accounts": {
+      "aboveDue": "Payment is more than this purchase still owes"
     }
   },
   "errors": {
@@ -705,6 +713,9 @@
       "outOfRange": "{test} = {value} is outside the reference range.",
       "critical": "CRITICAL: {test} = {value}. Inform the doctor now.",
       "bigChange": "{test} changed a lot: {previous} → {value}."
+    },
+    "hr": {
+      "salaryPrepared": "Salary for this month is already prepared. Changing attendance now will not change it."
     }
   },
   "rx": {
@@ -1006,5 +1017,45 @@
     "study": "Study",
     "files": "Files",
     "report": "Report"
+  },
+  "hr": {
+    "attendanceToday": "Attendance today",
+    "in": "Check in",
+    "out": "Check out",
+    "salary": "Salary",
+    "present": "present days",
+    "monthly": "Monthly salary (₹)",
+    "prepare": "Prepare salary",
+    "pay": "Mark paid",
+    "commission": "Doctor commission",
+    "source": "Source charge",
+    "base": "Base",
+    "calculate": "Calculate"
+  },
+  "acc": {
+    "income": "Income",
+    "expenses": "Expenses",
+    "profit": "Profit",
+    "addExpense": "Add expense",
+    "payVendor": "Pay vendor",
+    "sourceEntries": "Source entries",
+    "source": "Source",
+    "category": "Category",
+    "pay": "Pay"
+  },
+  "leads": {
+    "new": "New enquiry",
+    "list": "Enquiries",
+    "followUp": "Follow-up",
+    "packages": "Treatment packages",
+    "source": "Source",
+    "interest": "Interested in",
+    "services": "Services (comma separated)",
+    "status": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "CONVERTED": "Converted",
+      "LOST": "Lost"
+    }
   }
 }

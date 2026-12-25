@@ -43,6 +43,7 @@ export const settingSchemas = {
     headline: z.string().max(120),
     about: z.string().max(2000),
     services: z.array(z.string().min(1).max(80)).max(30),
+    reviewUrl: z.preprocess((v) => (v === "" ? undefined : v), z.url().max(500).optional()),
   }),
   "opd.options": z.strictObject({
     tokenPrefixByDoctor: z.boolean(),
