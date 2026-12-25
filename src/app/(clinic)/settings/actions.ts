@@ -56,3 +56,19 @@ export const revokeDisplayAction = clinicAction("display.revoke", { permission: 
   revalidatePath("/settings/displays");
   return { ok: true };
 });
+
+const websiteInput = z.strictObject({ version: z.number().int().min(0), value: settingSchemas.website });
+export const saveWebsiteAction = clinicAction("settings.website", { permission: "website.manage", schema: websiteInput }, async (input, ctx) => {
+  const version = await ctx.services.settings.set(ctx.actor, "website", input.value, input.version);
+  revalidatePath("/settings/website");
+  return { version };
+});
+
+const consentInput = z.strictObject({ patientId: f.uuid(), kind: z.enum(["ESSENTIAL_MESSAGES", "MARKETING", "DATA_PROCESSING"]), granted: z.boolean() });
+export const recordConsentAction = clinicAction("consent.record", { permission: ["consent.manage", "patient.update"], schema: consentInput }, async (input, ctx) => {
+  const patient = await ctx.services.patients.get(input.patientId);
+  const text = await ctx.services.settings.get("consent.text");
+  await ctx.services.messaging.recordConsent(ctx.actor, { patientId: patient.id, phone: patient.phone, kind: input.kind, granted: input.granted, textVersion: text.version, source: "reception" });
+  revalidatePath(`/patients/${patient.id}`);
+  return { ok: true };
+});

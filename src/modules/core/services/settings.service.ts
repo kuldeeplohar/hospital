@@ -11,8 +11,10 @@ export class SettingsService {
     private readonly uow: UnitOfWork<Pick<CoreRepositories, "settings" | "audit">>,
   ) {}
 
-  async get<K extends SettingKey>(key: K): Promise<SettingValue<K> & { _version: number }> {
-    const row = await this.repos.settings.get<unknown>(key);
+  /** Pass `via` (transaction repositories) when calling inside a unit of work, so no second connection is needed. */
+  async get<K extends SettingKey>(key: K, via?: unknown): Promise<SettingValue<K> & { _version: number }> {
+    const repo = (via as Pick<CoreRepositories, "settings"> | undefined)?.settings ?? this.repos.settings;
+    const row = await repo.get<unknown>(key);
     if (!row) return { ...(settingDefaults[key] as object), _version: 0 } as SettingValue<K> & { _version: number };
     const parsed = settingSchemas[key].safeParse(row.value);
     // A stored value that no longer matches the schema falls back to defaults merged with what is valid.

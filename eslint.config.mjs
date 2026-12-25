@@ -23,9 +23,14 @@ export default defineConfig([
     ignores: ["src/**/*.prisma.repository.ts", "src/shared/db/**", "src/**/*.int.test.ts", "src/test/**"],
     rules: { "no-restricted-imports": ["error", prismaImports] },
   },
-  // Services, domain and components never touch the database layer directly.
+  // UI components in modules may use Next, but never the database layer.
   {
-    files: ["src/modules/*/services/**", "src/modules/*/domain/**", "src/modules/*/components/**", "src/modules/*/schemas/**"],
+    files: ["src/modules/*/components/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [...prismaImports.patterns, { group: ["@/shared/db/*"], message: "Components never touch the database layer." }] }] },
+  },
+  // Services, domain and schemas never touch the database layer or HTTP directly.
+  {
+    files: ["src/modules/*/services/**", "src/modules/*/domain/**", "src/modules/*/schemas/**"],
     rules: {
       "no-restricted-imports": ["error", {
         patterns: [

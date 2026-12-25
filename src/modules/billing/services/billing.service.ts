@@ -103,7 +103,7 @@ export class BillingService {
 
   /** Consultation charge for a new OPD encounter (doctor fee, catalogue tax settings). */
   async consultationCharge(tx: unknown, encounter: Encounter, doctor: Doctor, actor: Actor) {
-    const opts = await this.settings.get("opd.options");
+    const opts = await this.settings.get("opd.options", tx);
     if (!opts.autoCreateConsultationCharge || doctor.consultationFeePaise <= 0) return;
     const r = tx as Repos;
     const item = await r.billing.findServiceItemByCode("CONSULTATION");
@@ -118,14 +118,14 @@ export class BillingService {
   }
 
   // ---------- invoices ----------
-  private async interState(invoice: Pick<Invoice, "buyerGstin" | "placeOfSupply">) {
-    const profile = await this.settings.get("clinic.profile");
+  private async interState(invoice: Pick<Invoice, "buyerGstin" | "placeOfSupply">, via?: unknown) {
+    const profile = await this.settings.get("clinic.profile", via);
     return isInterState(profile.stateCode ?? profile.gstin?.slice(0, 2), invoice.buyerGstin, invoice.placeOfSupply);
   }
 
   private async recalc(r: Repos, invoice: Invoice, discountPaise: number, discountReason: string | null, buyerGstin: string | null) {
     const charges = await r.billing.chargesForInvoice(invoice.id);
-    const { lines, totals } = buildLines(charges, discountPaise, await this.interState({ buyerGstin, placeOfSupply: invoice.placeOfSupply }));
+    const { lines, totals } = buildLines(charges, discountPaise, await this.interState({ buyerGstin, placeOfSupply: invoice.placeOfSupply }, r));
     return r.billing.saveDraft(invoice.id, invoice.version, { lines, totals, discountReason, buyerGstin });
   }
 
@@ -238,7 +238,7 @@ export class BillingService {
       if (!locked || locked.version !== input.version) throw new BlockedError("STALE_VERSION", "errors.staleVersion");
       // Recompute once more on the server so the stored totals are always consistent.
       const recalculated = await this.recalc(r, locked, locked.discountPaise, locked.discountReason, locked.buyerGstin);
-      const settings = await this.settings.get("billing");
+      const settings = await this.settings.get("billing", r);
       const fy = financialYear(istDate());
       const number = `${settings.invoicePrefix}-${fy}-${String(await r.counters.next("invoice", fy)).padStart(6, "0")}`;
       const final = await r.billing.finalize(inv.id, recalculated.version, number, actor.id, new Date());
@@ -267,7 +267,7 @@ export class BillingService {
       await r.billing.lockPatientMoney(input.patientId);
       const businessDate = istDate();
       const receiptNumber = async () => {
-        const s = await this.settings.get("billing");
+        const s = await this.settings.get("billing", r);
         const fy = financialYear(businessDate);
         return `${s.receiptPrefix}-${fy}-${String(await r.counters.next("receipt", fy)).padStart(6, "0")}`;
       };

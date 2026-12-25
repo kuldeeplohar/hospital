@@ -52,6 +52,23 @@ async function main() {
     if (!jobNames.has(s.job)) continue;
     await boss.schedule(`${s.job}${FANOUT_SUFFIX}`, s.cron, {}, { tz: "Asia/Kolkata" });
   }
+  // Fast outbox relay loop: replies should leave within seconds, not on the next cron minute.
+  let relaying = false;
+  const relayTimer = setInterval(async () => {
+    if (relaying) return;
+    relaying = true;
+    try {
+      const repos = createControlRepositories(controlDb());
+      for (const c of await repos.clients.listAll()) {
+        if (!effectiveModules(c.type, await repos.clients.listModules(c.id)).has("whatsapp")) continue;
+        await runTenantJob("whatsapp.relay-outbox", c.id, {}).catch((err) => logger.error({ clientId: c.id, err: scrubText(String(err)) }, "relay failed"));
+      }
+    } finally {
+      relaying = false;
+    }
+  }, 10_000);
+  relayTimer.unref();
+
   logger.info({ queues: [...jobNames] }, "worker started");
 
   const shutdown = async () => {

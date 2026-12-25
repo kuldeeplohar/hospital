@@ -29,6 +29,15 @@ import { PrescriptionService } from "@/modules/prescriptions/services/prescripti
 import { PrismaBillingRepository } from "@/modules/billing/repositories/billing.prisma.repository";
 import type { BillingRepository } from "@/modules/billing/repositories/billing.repository";
 import { BillingService } from "@/modules/billing/services/billing.service";
+import { PrismaWhatsAppRepository } from "@/modules/whatsapp/repositories/whatsapp.prisma.repository";
+import type { WhatsAppRepository } from "@/modules/whatsapp/repositories/whatsapp.repository";
+import { MessagingService } from "@/modules/whatsapp/services/messaging.service";
+import { InboundService } from "@/modules/whatsapp/services/inbound.service";
+import { DocLinkService } from "@/modules/whatsapp/services/doclink.service";
+import { createNotifiers, type DocLinkPort } from "@/modules/whatsapp/services/notifiers";
+import { defaultWhatsAppSettings, whatsappSettingsSchema, type WhatsAppSettings } from "@/modules/whatsapp/domain/types";
+import { PrismaReportRepository } from "@/modules/reports/repositories/report.prisma.repository";
+import { ReportService } from "@/modules/reports/services/report.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -41,6 +50,7 @@ export interface TenantRepositories extends CoreRepositories {
   opd: OpdRepository;
   prescriptions: PrescriptionRepository;
   billing: BillingRepository;
+  whatsapp: WhatsAppRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -54,11 +64,13 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     opd: new PrismaOpdRepository(db),
     prescriptions: new PrismaPrescriptionRepository(db),
     billing: new PrismaBillingRepository(db),
+    whatsapp: new PrismaWhatsAppRepository(db),
   };
 }
 
 export interface ContainerPorts {
   staffIdentity?: StaffIdentityPort;
+  docLinks?: DocLinkPort;
 }
 
 const missingPort = (name: string) => () => {
@@ -81,6 +93,17 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
   const prescriptions = new PrescriptionService(repos, uow, opd, patients, schedule);
   const billing = new BillingService(repos, uow, settings);
   opd.connectCharges({ onEncounterOpened: (tx, enc, doctor, actor) => billing.consultationCharge(tx, enc, doctor, actor) });
+  const whatsappSettings = async (): Promise<WhatsAppSettings> => {
+    const row = await repos.settings.get<unknown>("whatsapp");
+    const parsed = whatsappSettingsSchema.safeParse(row?.value);
+    return parsed.success ? parsed.data : defaultWhatsAppSettings;
+  };
+  const messaging = new MessagingService(repos, uow, whatsappSettings);
+  const inbound = new InboundService(repos, uow, messaging, patients, schedule, appointments, settings, whatsappSettings);
+  const notifiers = createNotifiers({ messaging, patients, schedule, settings, links: ports.docLinks ?? null });
+  appointments.connectNotifier(notifiers.appointment);
+  prescriptions.connectNotifier(notifiers.prescription);
+  billing.connectNotifier(notifiers.billing);
   return {
     repos,
     uow,
@@ -94,6 +117,12 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     opd,
     prescriptions,
     billing,
+    messaging,
+    inbound,
+    whatsappSettings,
+    notifiers,
+    docLinks: new DocLinkService(repos.whatsapp, patients),
+    reports: new ReportService(new PrismaReportRepository(db)),
   };
 }
 

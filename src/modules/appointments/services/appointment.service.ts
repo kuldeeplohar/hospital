@@ -203,6 +203,10 @@ export class AppointmentService {
     return rows.filter((a) => a.status === "BOOKED" || a.status === "CONFIRMED");
   }
 
+  upcomingBetween(from: Date, to: Date) {
+    return this.repos.appointments.upcomingBetween(from, to, ["BOOKED", "CONFIRMED"]);
+  }
+
   // ----- jobs -----
   expireHolds(now = new Date()) {
     return this.repos.appointments.expireHolds(now);

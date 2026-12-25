@@ -74,6 +74,10 @@ export class PrismaPrescriptionRepository implements PrescriptionRepository {
     const rows = await this.db.prescription.findMany({ where: { patientId: { in: patientIds } }, orderBy: [{ createdAt: "desc" }], take: limit, include });
     return rows.map(toRx);
   }
+  async signedWithFollowUpOn(date: string) {
+    const rows = await this.db.prescription.findMany({ where: { status: "SIGNED", supersededAt: null, followUpDate: dateToDb(date) }, include, take: 1000 });
+    return rows.map(toRx);
+  }
   async templates(doctorId: string | null) {
     const rows = await this.db.medicineTemplate.findMany({ where: { OR: [{ doctorId }, { doctorId: null }] }, orderBy: { name: "asc" } });
     return rows.map(toTemplate);

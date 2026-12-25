@@ -55,6 +55,8 @@ export class TenantPoolCache {
       connectionString,
       max: this.opts.connectionsPerPool,
       idleTimeoutMillis: Math.min(this.opts.idleMs, 60_000),
+      // UTC sessions: database now() and Prisma-written timestamps agree.
+      options: "-c TimeZone=UTC",
     });
     pool.on("error", () => undefined);
     const db = new PrismaClient({ adapter: new PrismaPg(pool) });

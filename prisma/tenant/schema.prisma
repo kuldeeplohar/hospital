@@ -933,3 +933,14 @@ model ImportBatch {
 
   @@unique([kind, fileHash])
 }
+
+// Messages exchanged with the in-app mock WhatsApp phone (test screen only).
+model WhatsAppTestMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  phone     String
+  direction String
+  body      Json
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}

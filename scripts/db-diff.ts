@@ -29,11 +29,14 @@ async function main() {
     const sql = execFileSync(
       process.platform === "win32" ? "npx.cmd" : "npx",
       ["prisma", "migrate", "diff", "--config", `prisma/${target}/prisma.config.ts`, "--from-config-datasource", "--to-schema", `prisma/${target}/schema.prisma`, "--script"],
-      { env: { ...process.env, PRISMA_DIFF_URL: withDatabase(admin, scratch) }, encoding: "utf8", shell: process.platform === "win32" },
+      { env: { ...process.env, PRISMA_DIFF_URL: withDatabase(admin, scratch) }, encoding: "utf8", shell: process.platform === "win32" }, // fixed args only, no user input
+
     );
     const kept = sql
       .split(/;\s*\n/)
       .filter((stmt) => !RAW_OBJECTS.some((o) => new RegExp(`DROP (INDEX|CONSTRAINT)[^;]*"?${o}"?`).test(stmt)))
+      // Never touch the migration runner's own bookkeeping table.
+      .filter((stmt) => !stmt.includes("_setu_migrations"))
       .join(";\n");
     if (!kept.trim() || /^-- This is an empty migration/m.test(kept)) {
       console.log("No schema changes.");

@@ -32,6 +32,11 @@ const DOCTORS: Record<ClientType, { name: string; spec: string; room: string; fe
 };
 
 export async function seedClinicDemoData(t: TenantContainer, type: ClientType, actor: Actor): Promise<void> {
+  const profile = await t.settings.get("clinic.profile");
+  if (!profile.timings) {
+    const { _version, ...rest } = profile;
+    await t.settings.set(actor, "clinic.profile", { ...rest, address: "12, Demo Market Road, Jaipur 302001", phone: "+919000000001", timings: "Mon–Sat 9:30 am – 1:30 pm, 5 – 8 pm. Sunday closed.", mapUrl: "https://maps.google.com/?q=Jaipur", stateCode: "08" }, _version);
+  }
   const existingDoctors = await t.schedule.listDoctors();
   if (existingDoctors.length) return; // already seeded
   const doctors = [];

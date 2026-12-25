@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { randomUUID } from "node:crypto";
+import { randomToken, sha256 } from "@/shared/crypto";
 import { ALL_PERMISSIONS, moduleOfPermission, type ModuleKey, type Permission } from "@/modules/registry";
 import type { Actor } from "@/modules/core/domain/types";
 import type { StaffWithPermissions } from "@/modules/auth/domain/types";
@@ -74,6 +75,18 @@ export interface GuardFailure {
 
 export type ContextResult = { ok: true; ctx: ClinicContext } | { ok: false; failure: GuardFailure };
 
+/** Short-lived document links point at the clinic's own address. */
+export function docLinksFor(host: string | null) {
+  const proto = new URL(process.env.APP_URL ?? "http://localhost:3000").protocol;
+  return {
+    baseUrl: `${proto}//${host ?? "localhost"}`,
+    newToken: () => {
+      const token = randomToken(24);
+      return { token, hash: sha256(token) };
+    },
+  };
+}
+
 /** The client membership port used by staff management. */
 function staffIdentityFor(clientId: string) {
   const repos = createControlRepositories(controlDb());
@@ -100,7 +113,7 @@ export const loadClinicContext = cache(async (): Promise<ContextResult> => {
   const user = await controlRepos.users.findById(session.user.id);
   if (!user) return { ok: false, failure: { reason: "UNAUTHENTICATED" } };
 
-  const services = createTenantContainer(tenant.db, { staffIdentity: staffIdentityFor(tenant.client.id) });
+  const services = createTenantContainer(tenant.db, { staffIdentity: staffIdentityFor(tenant.client.id), docLinks: docLinksFor(meta.host) });
   const membership = await controlRepos.memberships.find(user.id, tenant.client.id);
   let staff: StaffWithPermissions | null = null;
   let permissions: Set<string>;

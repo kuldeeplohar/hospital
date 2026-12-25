@@ -9,19 +9,20 @@ export class PrismaUnitOfWork<R> implements UnitOfWork<R> {
   ) {}
 
   async run<T>(work: (repos: R) => Promise<T>, options: TxOptions = {}): Promise<T> {
-    const retries = options.retries ?? (options.isolation === "Serializable" ? 5 : 0);
+    // Deadlocks and serialization failures are safe to retry: the whole transaction re-runs.
+    const retries = options.retries ?? (options.isolation === "Serializable" ? 5 : 3);
     let attempt = 0;
     for (;;) {
       try {
         return await this.db.$transaction((tx) => work(this.makeRepos(tx)), {
           isolationLevel: options.isolation ?? "ReadCommitted",
           timeout: options.timeoutMs ?? 15_000,
-          maxWait: 10_000,
+          maxWait: 20_000,
         });
       } catch (err) {
         if (attempt < retries && isRetryableTxError(err)) {
           attempt++;
-          await new Promise((r) => setTimeout(r, 10 * attempt + Math.floor(Math.random() * 20)));
+          await new Promise((r) => setTimeout(r, 20 * attempt + Math.floor(Math.random() * 50)));
           continue;
         }
         throw err;

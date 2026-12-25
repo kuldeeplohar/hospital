@@ -38,6 +38,12 @@ export const settingSchemas = {
     marketing: z.strictObject({ en: z.string().max(2000), hi: z.string().max(2000) }),
     dataProcessing: z.strictObject({ en: z.string().max(2000), hi: z.string().max(2000) }),
   }),
+  website: z.strictObject({
+    onlineBooking: z.boolean(),
+    headline: z.string().max(120),
+    about: z.string().max(2000),
+    services: z.array(z.string().min(1).max(80)).max(30),
+  }),
   "opd.options": z.strictObject({
     tokenPrefixByDoctor: z.boolean(),
     autoCreateConsultationCharge: z.boolean(),
@@ -74,5 +80,6 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
       hi: "मैं सहमत हूँ कि क्लिनिक मेरे इलाज के लिए मेरे स्वास्थ्य रिकॉर्ड रख सकता है।",
     },
   },
+  website: { onlineBooking: true, headline: "Caring for your family", about: "", services: ["General consultation", "Child care", "Health check-up"] },
   "opd.options": { tokenPrefixByDoctor: false, autoCreateConsultationCharge: true, noShowAfterMinutes: 120 },
 };

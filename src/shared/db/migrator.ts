@@ -38,7 +38,7 @@ export interface MigrateResult {
 const LOCK_KEY = 727_270_001;
 
 export async function migrateDatabase(connectionString: string, migrations: MigrationFile[]): Promise<MigrateResult> {
-  const client = new pg.Client({ connectionString });
+  const client = new pg.Client({ connectionString, options: "-c TimeZone=UTC" });
   await client.connect();
   const applied: string[] = [];
   const skipped: string[] = [];

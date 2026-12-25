@@ -148,7 +148,7 @@ export function zodFieldErrors(error: z.ZodError): Record<string, string[]> {
     const key = issue.path.length ? issue.path.map(String).join(".") : "_form";
     let message = issue.message;
     if (issue.code === "unrecognized_keys") message = "v.unknownField";
-    else if (!message.startsWith("v.") && !message.startsWith("errors.")) message = "v.invalid";
+    else if (!/^[a-z]+(\.[A-Za-z0-9_]+)+$/.test(message)) message = "v.invalid"; // only translation keys reach the UI
     (out[key] ??= []).push(message);
   }
   return out;

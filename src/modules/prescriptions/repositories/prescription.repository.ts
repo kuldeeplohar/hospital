@@ -18,6 +18,7 @@ export interface PrescriptionRepository {
   sign(id: string, expectedVersion: number, signedBy: string, at: Date): Promise<void>;
   markSuperseded(id: string, at: Date): Promise<void>;
   listForPatient(patientIds: string[], limit: number): Promise<Prescription[]>;
+  signedWithFollowUpOn(date: string): Promise<Prescription[]>;
   templates(doctorId: string | null): Promise<MedicineTemplate[]>;
   saveTemplate(data: { id?: string; branchId: string; doctorId: string | null; name: string; items: MedicineTemplate["items"] }, actorId: string): Promise<MedicineTemplate>;
   deleteTemplate(id: string): Promise<void>;

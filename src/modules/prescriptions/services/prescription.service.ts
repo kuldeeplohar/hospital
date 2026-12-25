@@ -60,6 +60,10 @@ export class PrescriptionService {
     return this.repos.prescriptions.findById(id);
   }
 
+  followUpsOn(date: string) {
+    return this.repos.prescriptions.signedWithFollowUpOn(date);
+  }
+
   listForPatient(patientIds: string[], limit = 20) {
     return this.repos.prescriptions.listForPatient(patientIds, limit);
   }

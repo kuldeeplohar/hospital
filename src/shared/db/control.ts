@@ -7,7 +7,8 @@ export type ControlDb = PrismaClient;
 const globalForControl = globalThis as unknown as { __controlDb?: ControlDb; __controlPool?: pg.Pool };
 
 export function createControlDb(connectionString: string, max = 10): { db: ControlDb; pool: pg.Pool } {
-  const pool = new pg.Pool({ connectionString, max, idleTimeoutMillis: 30_000 });
+  // Every session runs in UTC so database now() matches the UTC values Prisma writes.
+  const pool = new pg.Pool({ connectionString, max, idleTimeoutMillis: 30_000, options: "-c TimeZone=UTC" });
   pool.on("error", () => undefined); // idle client errors are handled by pg reconnecting
   const db = new PrismaClient({ adapter: new PrismaPg(pool) });
   return { db, pool };

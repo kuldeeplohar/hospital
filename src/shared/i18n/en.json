@@ -423,6 +423,14 @@
       "hsnSac": "HSN/SAC has 4 to 8 digits",
       "codeExists": "This code already exists",
       "taxExists": "A tax rate with this name exists"
+    },
+    "whatsapp": {
+      "outsideWindow": "More than 24 hours since the patient's last message: only approved templates can be sent.",
+      "notMock": "The test phone works only with the mock provider",
+      "rejected": "Webhook rejected: {reason}"
+    },
+    "report": {
+      "rangeTooLong": "Choose at most one year"
     }
   },
   "errors": {
@@ -785,5 +793,90 @@
     "patientDues": "Patient dues",
     "advance": "Take advance",
     "noLines": "No items yet."
+  },
+  "wa": {
+    "title": "WhatsApp",
+    "provider": "Provider",
+    "providers": {
+      "mock": "Mock (test screen)",
+      "panel": "White-label panel",
+      "off": "Off"
+    },
+    "notSending": "Messages are not being sent",
+    "reasons": {
+      "PANEL_API_DOCUMENT_NEEDED": "The white-label panel adapter needs the panel's API document before it can be connected. Messages are kept safely in the outbox. OPD and billing keep working.",
+      "WHATSAPP_OFF": "WhatsApp is switched off. Messages are kept in the outbox."
+    },
+    "noInbound": "This provider cannot forward incoming messages, so WhatsApp booking is off. Outgoing messages still work.",
+    "noButtons": "This provider cannot show buttons; patients reply with numbers instead.",
+    "failedCount": "{count} message(s) failed. Check and retry below.",
+    "testPhone": "Test phone (mock)",
+    "inbox": "Patients waiting for staff",
+    "outbox": "Outgoing messages",
+    "kind": "Type",
+    "reply": "Reply",
+    "endTakeover": "Hand back to bot",
+    "webhookUrl": "Webhook address (give this to the provider)",
+    "noWebhook": "No webhook address yet.",
+    "rotate": "Create new address",
+    "rotateConfirm": "The old address will stop working. Continue?",
+    "capabilities": "Provider supports",
+    "approvedTemplates": "Approved templates",
+    "bookingEnabled": "Allow booking on WhatsApp",
+    "mockDown": "Simulate provider outage",
+    "ipAllowlist": "Allowed provider IP addresses (comma separated, optional)",
+    "sendNow": "Send pending now",
+    "clear": "Clear",
+    "message": "Message",
+    "typeHint": "Type hi to start",
+    "panelNote": "The panel adapter will be connected after we receive the panel's API document."
+  },
+  "site": {
+    "staffLogin": "Staff login",
+    "bookNow": "Book appointment",
+    "doctors": "Our doctors",
+    "services": "Services",
+    "timings": "Timings",
+    "address": "Address",
+    "map": "Open map",
+    "fee": "Consultation fee",
+    "emergency": "In an emergency call 112 or come to the clinic directly.",
+    "booked": "Appointment booked",
+    "reference": "Reference",
+    "holding": "We are holding {time} for you for 5 minutes. Enter details to confirm.",
+    "consentRequired": "Please accept to continue",
+    "bookingOff": "Online booking is closed",
+    "settings": "Website",
+    "headline": "Headline",
+    "about": "About the clinic",
+    "servicesList": "Services (one per line)",
+    "onlineBooking": "Allow online booking"
+  },
+  "dash": {
+    "patientsToday": "Patients today",
+    "waiting": "Waiting",
+    "appointments": "Appointments today",
+    "collection": "Collection",
+    "dues": "Total dues",
+    "noShows": "No-shows",
+    "newPatients": "New patients"
+  },
+  "report": {
+    "csv": "Download CSV",
+    "returning": "Returning patients",
+    "collection": "Collection by day",
+    "doctorWise": "Doctor-wise",
+    "visits": "Visits",
+    "billed": "Billed"
+  },
+  "consent": {
+    "title": "Consent",
+    "essential": "Appointment, bill and report messages",
+    "marketing": "Offers and review requests",
+    "dataProcessing": "Storing health records",
+    "grant": "Record yes",
+    "revoke": "Record no",
+    "version": "Text version {v}",
+    "none": "No consent recorded"
   }
 }

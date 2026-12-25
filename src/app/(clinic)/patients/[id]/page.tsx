@@ -7,6 +7,8 @@ import { NotFoundError } from "@/shared/errors";
 import { getT } from "@/shared/i18n/server";
 import { Button } from "@/shared/ui/button";
 import { Alert, Badge, PageHeader, Section, Table, Td, Th } from "@/shared/ui/display";
+import { ConsentPanel } from "@/modules/whatsapp/components/consent-panel";
+import { recordConsentAction } from "../../settings/actions";
 import { AllergyEditor, DocumentLink, EditPatient, MergePatient, UploadDocument } from "./patient-client";
 
 export default async function PatientPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,6 +33,8 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
     ctx.services.repos.patients.activeAllergies(id),
     ctx.permissions.has("patient.documents") ? ctx.services.repos.patients.documents(ids) : Promise.resolve([]),
   ]);
+  const consents = await ctx.services.messaging.consentsForPatient(id);
+  const latestConsent = (["ESSENTIAL_MESSAGES", "MARKETING", "DATA_PROCESSING"] as const).flatMap((k) => { const c = consents.find((x) => x.kind === k); return c ? [{ kind: k, granted: c.granted, textVersion: c.textVersion }] : []; });
   const canEdit = ctx.permissions.has("patient.update") && ctx.tenant.access.mode !== "READ_ONLY" && !patient.mergedIntoId;
   const mergedTarget = patient.mergedIntoId ? await ctx.services.repos.patients.findById(patient.mergedIntoId) : null;
   return (
@@ -60,6 +64,9 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </Section>
         <Section title={t("patient.allergies")}>
           <AllergyEditor patientId={patient.id} allergies={allergies} canEdit={canEdit} />
+        </Section>
+        <Section title={t("consent.title")}>
+          <ConsentPanel patientId={patient.id} latest={latestConsent} canEdit={canEdit} record={recordConsentAction} />
         </Section>
         <Section title={t("patient.family")}>
           {family.length === 0 ? <p className="text-sm text-muted-foreground">{t("common.none")}</p> : (
