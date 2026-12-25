@@ -11,12 +11,28 @@ import { TenantSetupService } from "@/modules/core/services/setup.service";
 import { PrismaRoleRepository, PrismaStaffRepository } from "@/modules/auth/repositories/staff.prisma.repository";
 import type { RoleRepository, StaffRepository } from "@/modules/auth/repositories/staff.repository";
 import { StaffService, type StaffIdentityPort } from "@/modules/auth/services/staff.service";
+import { PrismaPatientRepository } from "@/modules/patients/repositories/patient.prisma.repository";
+import type { PatientRepository } from "@/modules/patients/repositories/patient.repository";
+import { PatientService } from "@/modules/patients/services/patient.service";
+import { PrismaScheduleRepository } from "@/modules/schedule/repositories/schedule.prisma.repository";
+import type { ScheduleRepository } from "@/modules/schedule/repositories/schedule.repository";
+import { ScheduleService } from "@/modules/schedule/services/schedule.service";
+import { PrismaAppointmentRepository } from "@/modules/appointments/repositories/appointment.prisma.repository";
+import type { AppointmentRepository } from "@/modules/appointments/repositories/appointment.repository";
+import { AppointmentService } from "@/modules/appointments/services/appointment.service";
+import { PrismaOpdRepository } from "@/modules/opd/repositories/opd.prisma.repository";
+import type { OpdRepository } from "@/modules/opd/repositories/opd.repository";
+import { OpdService } from "@/modules/opd/services/opd.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
 export interface TenantRepositories extends CoreRepositories {
   staff: StaffRepository;
   roles: RoleRepository;
+  patients: PatientRepository;
+  schedule: ScheduleRepository;
+  appointments: AppointmentRepository;
+  opd: OpdRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -24,6 +40,10 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     ...createCoreRepositories(db),
     staff: new PrismaStaffRepository(db),
     roles: new PrismaRoleRepository(db),
+    patients: new PrismaPatientRepository(db),
+    schedule: new PrismaScheduleRepository(db),
+    appointments: new PrismaAppointmentRepository(db),
+    opd: new PrismaOpdRepository(db),
   };
 }
 
@@ -43,6 +63,10 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     setMembership: missingPort("staffIdentity"),
   };
   const settings = new SettingsService(repos, uow);
+  const schedule = new ScheduleService(repos, uow);
+  const appointments = new AppointmentService(repos, uow as never, schedule);
+  schedule.connectBookings({ bookingsBetween: (d, f, t) => appointments.bookingsBetween(d, f, t) });
+  const opd = new OpdService(repos, uow as never, schedule, appointments, settings);
   return {
     repos,
     uow,
@@ -50,6 +74,10 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     setup: new TenantSetupService(uow),
     exports: new ExportService(new PrismaExportRepository(db)),
     staff: new StaffService(repos, uow, staffIdentity),
+    patients: new PatientService(repos, uow),
+    schedule,
+    appointments,
+    opd,
   };
 }
 

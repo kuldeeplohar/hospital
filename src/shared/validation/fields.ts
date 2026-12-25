@@ -132,7 +132,7 @@ export const f = {
   idempotencyKey: () => z.string().regex(/^[A-Za-z0-9_-]{16,80}$/, "v.idempotencyKey"),
   acknowledgedWarnings: () =>
     z
-      .array(z.strictObject({ code: z.string().max(80), reason: pre(z.string().min(3, "v.reason.required").max(500, "v.tooLong")) }))
+      .array(z.strictObject({ code: z.string().max(80), reason: pre(z.string().min(3, "v.reason.required").max(500, "v.tooLong")) as unknown as z.ZodString }))
       .max(20)
       .default([]),
   reason: () => pre(z.string({ error: "v.reason.required" }).min(3, "v.reason.required").max(500, "v.tooLong")) as unknown as z.ZodString,

@@ -36,3 +36,23 @@ export const saveRoleAction = clinicAction("role.save", { permission: "role.mana
   revalidatePath("/settings/roles");
   return { id: role.id };
 });
+
+import { createControlRepositories } from "@/modules/platform/repositories/control.prisma.repository";
+import { controlDb } from "@/shared/db/control";
+import { randomToken } from "@/shared/crypto";
+import { f } from "@/shared/validation/fields";
+
+export const createDisplayAction = clinicAction("display.create", { permission: "display.manage", schema: z.strictObject({ label: f.text(60) }) }, async (input, ctx) => {
+  const token = randomToken(24);
+  await createControlRepositories(controlDb()).displays.create(ctx.tenant.client.id, input.label, token);
+  await ctx.services.repos.audit.append(ctx.actor, { action: "display.create", entity: "TvDisplay", after: { label: input.label } });
+  revalidatePath("/settings/displays");
+  return { ok: true };
+});
+
+export const revokeDisplayAction = clinicAction("display.revoke", { permission: "display.manage", schema: z.strictObject({ token: z.string().min(20).max(100) }) }, async (input, ctx) => {
+  await createControlRepositories(controlDb()).displays.revoke(ctx.tenant.client.id, input.token);
+  await ctx.services.repos.audit.append(ctx.actor, { action: "display.revoke", entity: "TvDisplay" });
+  revalidatePath("/settings/displays");
+  return { ok: true };
+});

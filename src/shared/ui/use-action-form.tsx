@@ -87,7 +87,8 @@ export function useActionForm<TValues extends FieldValues, TData>(opts: Options<
             /* field without a registered input */
           }
         }
-        setFormError(t(err.message, { ...(err.params ?? {}), requestId: err.requestId }));
+        const formLevel = err.fieldErrors?._form?.[0];
+        setFormError(t(formLevel && formLevel !== "v.unknownField" ? formLevel : err.message, { ...(err.params ?? {}), requestId: err.requestId }));
       } catch {
         setFormError(navigator.onLine ? t("errors.internal") : t("states.offlineBody"));
       } finally {

@@ -1,8 +1,88 @@
 import type { ClientType } from "@/modules/registry";
 import type { Actor } from "@/modules/core/domain/types";
 import type { TenantContainer } from "@/shared/container";
+import { addDays, istDate, istToUtc } from "@/shared/dates";
 
-/** Invented clinic data per client type. Extended module by module. */
-export async function seedClinicDemoData(_tenant: TenantContainer, _type: ClientType, _actor: Actor): Promise<void> {
-  // Phase 1 has no clinical data yet; later phases add doctors, patients, bills.
+const key = () => crypto.randomUUID().replace(/-/g, "");
+
+/** Invented names and numbers only. */
+const PATIENTS = [
+  { name: "Ramesh Kumar", gender: "MALE", dob: "1978-04-12", phone: "+919000000101" },
+  { name: "Sunita Devi", gender: "FEMALE", dob: "1985-09-30", phone: "+919000000102" },
+  { name: "Mohit Sharma", gender: "MALE", dob: "1996-01-05", phone: "+919000000103" },
+  { name: "Kavita Yadav", gender: "FEMALE", dob: "1990-11-20", phone: "+919000000104" },
+  { name: "राजेश गुप्ता", gender: "MALE", dob: "1965-07-15", phone: "+919000000105" },
+  { name: "Anjali Verma", gender: "FEMALE", dob: "2001-02-28", phone: "+919000000106" },
+  { name: "Baby Aarav", gender: "MALE", dob: "2022-06-10", phone: "+919000000102", guardian: "Sunita Devi" },
+  { name: "Imran Khan", gender: "MALE", dob: "1982-12-01", phone: "+919000000108" },
+] as const;
+
+const DOCTORS: Record<ClientType, { name: string; spec: string; room: string; fee: number }[]> = {
+  SMALL_CLINIC: [{ name: "Dr. Neha Sharma", spec: "General Physician", room: "1", fee: 40000 }],
+  LARGE_CLINIC: [
+    { name: "Dr. Neha Sharma", spec: "General Physician", room: "1", fee: 50000 },
+    { name: "Dr. Arvind Rao", spec: "Paediatrics", room: "2", fee: 60000 },
+    { name: "Dr. Farah Siddiqui", spec: "Gynaecology", room: "3", fee: 70000 },
+  ],
+  HOSPITAL: [
+    { name: "Dr. Neha Sharma", spec: "Medicine", room: "OPD-1", fee: 60000 },
+    { name: "Dr. Arvind Rao", spec: "Paediatrics", room: "OPD-2", fee: 70000 },
+    { name: "Dr. Vikram Singh", spec: "General Surgery", room: "OPD-3", fee: 80000 },
+  ],
+};
+
+export async function seedClinicDemoData(t: TenantContainer, type: ClientType, actor: Actor): Promise<void> {
+  const existingDoctors = await t.schedule.listDoctors();
+  if (existingDoctors.length) return; // already seeded
+  const doctors = [];
+  for (const d of DOCTORS[type]) {
+    const doc = await t.schedule.saveDoctor(actor, {
+      doctorId: undefined, version: undefined, name: d.name, staffId: undefined, departmentId: undefined, qualification: "MBBS, MD",
+      specialization: d.spec, registrationNo: undefined, room: d.room, bio: undefined, consultationFee: d.fee, followUpFee: Math.round(d.fee / 2),
+      defaultSlotMinutes: 15, bookingWindowDays: 30, showOnWebsite: true, active: true,
+    });
+    for (const weekday of [1, 2, 3, 4, 5, 6]) {
+      await t.schedule.addShift(actor, { doctorId: doc.id, weekday, start: 9 * 60 + 30, end: 13 * 60 + 30, slotMinutes: 15, breaks: [{ start: 11 * 60 + 30, end: 11 * 60 + 45 }] });
+      await t.schedule.addShift(actor, { doctorId: doc.id, weekday, start: 17 * 60, end: 20 * 60, slotMinutes: 15, breaks: [] });
+    }
+    doctors.push(doc);
+  }
+  // Link the demo doctor login to the first doctor so the doctor screen shows their queue.
+  const doctorStaff = (await t.repos.staff.list({ limit: 100 })).items.find((s) => s.roles.some((r) => r.key === "doctor"));
+  if (doctorStaff && doctors[0]) {
+    await t.schedule.saveDoctor(actor, { ...toInput(doctors[0]), doctorId: doctors[0].id, version: doctors[0].version, staffId: doctorStaff.id });
+  }
+  const patients = [];
+  for (const p of PATIENTS) {
+    patients.push(
+      await t.patients.register(actor, {
+        name: p.name, gender: p.gender, dob: p.dob, ageYears: undefined, phone: p.phone, phoneMissingReason: undefined, email: undefined,
+        address: "Demo address", city: "Jaipur", pincode: "302001", bloodGroup: undefined, abhaNumber: undefined,
+        guardianName: "guardian" in p ? p.guardian : undefined, guardianRelation: "guardian" in p ? "Mother" : undefined, notes: undefined,
+        familyOfPatientId: undefined, familyRelation: undefined,
+        allergies: p.name === "Ramesh Kumar" ? [{ allergen: "Penicillin", reaction: "Rash", severity: "MODERATE" }] : [],
+        acknowledgedWarnings: [{ code: "DUPLICATE_SUSPECT", reason: "demo family" }, { code: "CHILD_NO_GUARDIAN", reason: "demo" }], idempotencyKey: key(),
+      }),
+    );
+  }
+  // A few appointments tomorrow
+  const tomorrow = addDays(istDate(), 1);
+  for (let i = 0; i < Math.min(4, patients.length); i++) {
+    const doc = doctors[i % doctors.length]!;
+    const startAt = istToUtc(tomorrow, 10 * 60 + i * 15);
+    try {
+      await t.appointments.book(actor, { patientId: patients[i]!.id, doctorId: doc.id, startAt, source: i % 2 ? "PHONE" : "RECEPTION", reason: "Fever", acknowledgedWarnings: [], idempotencyKey: key() });
+    } catch {
+      /* tomorrow may be Sunday (no timings) */
+    }
+  }
+}
+
+function toInput(d: Awaited<ReturnType<TenantContainer["schedule"]["getDoctor"]>>) {
+  return {
+    name: d.name, staffId: d.staffId ?? undefined, departmentId: d.departmentId ?? undefined, qualification: d.qualification ?? undefined,
+    specialization: d.specialization ?? undefined, registrationNo: d.registrationNo ?? undefined, room: d.room ?? undefined, bio: d.bio ?? undefined,
+    consultationFee: d.consultationFeePaise, followUpFee: d.followUpFeePaise, defaultSlotMinutes: d.defaultSlotMinutes, bookingWindowDays: d.bookingWindowDays,
+    showOnWebsite: d.showOnWebsite, active: d.active,
+  };
 }
