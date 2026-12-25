@@ -34,6 +34,17 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
     ctx.permissions.has("patient.documents") ? ctx.services.repos.patients.documents(ids) : Promise.resolve([]),
   ]);
   const consents = await ctx.services.messaging.consentsForPatient(id);
+  const has = (m: "ipd" | "emergency" | "ot", perm: string) => ctx.tenant.modules.has(m) && ctx.permissions.has(perm);
+  const [erCases, admissions, surgeries] = await Promise.all([
+    has("emergency", "emergency.view") ? ctx.services.emergency.forPatient(id) : Promise.resolve([]),
+    has("ipd", "ipd.view") ? ctx.services.repos.ipd.admissionsForPatient(ids) : Promise.resolve([]),
+    has("ot", "ot.view") ? ctx.services.ot.forPatient(id) : Promise.resolve([]),
+  ]);
+  const hospitalHistory = [
+    ...erCases.map((c) => ({ key: c.id, at: c.arrivedAt, href: `/emergency/${c.id}`, label: `${c.number} · ${t("menu.emergency")}`, status: t(`er.status.${c.status}`) })),
+    ...admissions.map((a) => ({ key: a.id, at: a.admittedAt, href: `/ipd/${a.id}`, label: `${a.number} · ${t("menu.ipd")}`, status: t(`ipd.status.${a.status}`) })),
+    ...surgeries.map((x) => ({ key: x.id, at: x.scheduledStart, href: `/ot/${x.id}`, label: `${x.number} · ${x.procedure}`, status: t(`ot.status.${x.status}`) })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
   const latestConsent = (["ESSENTIAL_MESSAGES", "MARKETING", "DATA_PROCESSING"] as const).flatMap((k) => { const c = consents.find((x) => x.kind === k); return c ? [{ kind: k, granted: c.granted, textVersion: c.textVersion }] : []; });
   const canEdit = ctx.permissions.has("patient.update") && ctx.tenant.access.mode !== "READ_ONLY" && !patient.mergedIntoId;
   const mergedTarget = patient.mergedIntoId ? await ctx.services.repos.patients.findById(patient.mergedIntoId) : null;
@@ -111,6 +122,11 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               ))}
             </ul>
           )}
+        </Section>
+      ) : null}
+      {hospitalHistory.length ? (
+        <Section title={t("patient.hospitalHistory")} className="mt-4">
+          <ul className="text-sm">{hospitalHistory.map((h) => <li key={h.key}><Link className="text-accent underline" href={h.href}>{h.label}</Link> · {h.status} · {formatIstDateTime(h.at, locale)}</li>)}</ul>
         </Section>
       ) : null}
       {ctx.permissions.has("patient.merge") && !patient.mergedIntoId && ctx.tenant.access.mode !== "READ_ONLY" ? (

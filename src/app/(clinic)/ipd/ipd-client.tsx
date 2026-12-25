@@ -9,24 +9,11 @@ import { Button } from "@/shared/ui/button";
 import { Alert } from "@/shared/ui/display";
 import { Field, Input, Select, Textarea } from "@/shared/ui/form-controls";
 import { newIdempotencyKey } from "@/shared/ui/use-action-form";
+import { useRun, type RunResult } from "@/shared/ui/use-run";
 import { searchPatientsAction } from "../patients/actions";
 import { admitAction, bedAction, bedStatusAction, dischargeAction, marAction, medOrderAction, noteAction, signSummaryAction, stopMedAction, summaryAction, transferAction, wardAction } from "./actions";
 
-type Res = { ok: true; data: unknown } | { ok: false; error: { code: string; message: string; params?: Record<string, string | number>; fieldErrors?: Record<string, string[]>; warnings?: Warning[] } };
-
-function useRun() {
-  const { t } = useI18n();
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const run = (fn: () => Promise<Res>, onOk?: (d: unknown) => void) => start(async () => {
-    setError(null);
-    const r = await fn();
-    if (r.ok) { onOk?.(r.data); router.refresh(); }
-    else setError(t(Object.values(r.error.fieldErrors ?? {})[0]?.[0] ?? r.error.message, r.error.params));
-  });
-  return { run, pending, error, t };
-}
+type Res = RunResult;
 
 export function WardBedForm({ wards }: { wards: { id: string; name: string }[] }) {
   const { run, pending, error, t } = useRun();

@@ -117,9 +117,12 @@ async function seedPharmacy(t: TenantContainer, type: ClientType, actor: Actor) 
 /** Hospital demo: two wards with a few beds so the bed board is not empty. */
 async function seedWards(t: TenantContainer, type: ClientType, actor: Actor) {
   if (type !== "HOSPITAL") return;
+  if (!(await t.ot.rooms()).length) for (const name of ["OT-1", "OT-2"]) await t.ot.createRoom(actor, { name });
   if ((await t.ipd.wards()).length) return;
   const general = await t.ipd.createWard(actor, { name: "General Ward", type: "GENERAL", dailyCharge: 1_200_00 });
   for (const code of ["G-1", "G-2", "G-3", "G-4"]) await t.ipd.addBed(actor, { wardId: general.id, code });
   const pvt = await t.ipd.createWard(actor, { name: "Private Rooms", type: "PRIVATE", dailyCharge: 3_500_00 });
   for (const code of ["P-101", "P-102"]) await t.ipd.addBed(actor, { wardId: pvt.id, code });
+  const icu = await t.ipd.createWard(actor, { name: "ICU", type: "ICU", dailyCharge: 8_000_00 });
+  for (const code of ["ICU-1", "ICU-2"]) await t.ipd.addBed(actor, { wardId: icu.id, code });
 }

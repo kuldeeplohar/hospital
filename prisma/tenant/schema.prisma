@@ -1504,3 +1504,145 @@ model DischargeSummary {
   updatedAt         DateTime  @updatedAt
   version           Int       @default(0)
 }
+
+// ---------- Phase 10: emergency, ICU, operation theatre ----------
+
+model EmergencyCase {
+  id           String    @id @default(uuid()) @db.Uuid
+  branchId     String    @db.Uuid
+  number       String    @unique
+  patientId    String    @db.Uuid
+  encounterId  String    @db.Uuid
+  arrivedAt    DateTime  @db.Timestamptz(3)
+  complaint    String?
+  broughtBy    String?
+  triageLevel  String?
+  triagedAt    DateTime? @db.Timestamptz(3)
+  triagedBy    String?
+  status       String    @default("WAITING")
+  outcome      String?
+  outcomeNote  String?
+  closedAt     DateTime? @db.Timestamptz(3)
+  admissionId  String?   @db.Uuid
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  version      Int       @default(0)
+
+  @@index([status, arrivedAt])
+  @@index([patientId])
+}
+
+model MlcRecord {
+  id                String   @id @default(uuid()) @db.Uuid
+  caseId            String   @unique @db.Uuid
+  patientId         String   @db.Uuid
+  mlcNumber         String   @unique
+  policeStation     String?
+  informedTo        String?
+  informedAt        DateTime? @db.Timestamptz(3)
+  broughtBy         String?
+  incident          String
+  injuries          String
+  filedBy           String
+  filedAt           DateTime @db.Timestamptz(3)
+  createdAt         DateTime @default(now())
+}
+
+model MlcAddendum {
+  id        String   @id @default(uuid()) @db.Uuid
+  mlcId     String   @db.Uuid
+  note      String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([mlcId, createdAt])
+}
+
+model MonitoringEntry {
+  id          String   @id @default(uuid()) @db.Uuid
+  patientId   String   @db.Uuid
+  encounterId String   @db.Uuid
+  recordedAt  DateTime @db.Timestamptz(3)
+  pulse       Int?
+  systolic    Int?
+  diastolic   Int?
+  spo2        Int?
+  respRate    Int?
+  temperatureC Decimal? @db.Decimal(4, 1)
+  gcs         Int?
+  fio2        Int?
+  ventMode    String?
+  intakeMl    Int?
+  outputMl    Int?
+  note        String?
+  recordedBy  String
+  createdAt   DateTime @default(now())
+
+  @@index([encounterId, recordedAt])
+}
+
+model OtRoom {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  name      String   @unique
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+model Surgery {
+  id                  String    @id @default(uuid()) @db.Uuid
+  branchId            String    @db.Uuid
+  number              String    @unique
+  patientId           String    @db.Uuid
+  encounterId         String    @db.Uuid
+  roomId              String    @db.Uuid
+  surgeonId           String    @db.Uuid
+  anaesthetistId      String?   @db.Uuid
+  procedure           String
+  anaesthesiaType     String?
+  emergency           Boolean   @default(false)
+  scheduledStart      DateTime  @db.Timestamptz(3)
+  scheduledEnd        DateTime  @db.Timestamptz(3)
+  status              String    @default("SCHEDULED")
+  chargePaise         Int       @default(0)
+  consentAt           DateTime? @db.Timestamptz(3)
+  consentBy           String?
+  consentRelation     String?
+  consentWitness      String?
+  consentTextVersion  String?
+  consentRecordedBy   String?
+  checklist           Json      @default("{}")
+  overrideReason      String?
+  overrideBy          String?
+  startedAt           DateTime? @db.Timestamptz(3)
+  endedAt             DateTime? @db.Timestamptz(3)
+  operativeNote       String?
+  noteSignedAt        DateTime? @db.Timestamptz(3)
+  noteSignedBy        String?
+  cancelReason        String?
+  createdBy           String
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  version             Int       @default(0)
+  consumables         SurgeryConsumable[]
+
+  @@index([scheduledStart])
+  @@index([patientId])
+}
+
+model SurgeryConsumable {
+  id             String   @id @default(uuid()) @db.Uuid
+  surgeryId      String   @db.Uuid
+  itemName       String
+  quantity       Int
+  unitPricePaise Int
+  chargeId       String?  @db.Uuid
+  createdBy      String
+  createdAt      DateTime @default(now())
+  surgery        Surgery  @relation(fields: [surgeryId], references: [id])
+
+  @@index([surgeryId])
+}
+

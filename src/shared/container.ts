@@ -57,6 +57,12 @@ import { LeadsService } from "@/modules/leads/services/leads.service";
 import { PrismaIpdRepository } from "@/modules/ipd/repositories/ipd.prisma.repository";
 import type { IpdRepository } from "@/modules/ipd/repositories/ipd.repository";
 import { IpdService } from "@/modules/ipd/services/ipd.service";
+import { PrismaEmergencyRepository } from "@/modules/emergency/repositories/emergency.prisma.repository";
+import type { EmergencyRepository } from "@/modules/emergency/repositories/emergency.repository";
+import { EmergencyService } from "@/modules/emergency/services/emergency.service";
+import { PrismaOtRepository } from "@/modules/ot/repositories/ot.prisma.repository";
+import type { OtRepository } from "@/modules/ot/repositories/ot.repository";
+import { OtService } from "@/modules/ot/services/ot.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -76,6 +82,8 @@ export interface TenantRepositories extends CoreRepositories {
   accounts: AccountsRepository;
   leads: LeadsRepository;
   ipd: IpdRepository;
+  emergency: EmergencyRepository;
+  ot: OtRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -96,6 +104,8 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     accounts: new PrismaAccountsRepository(db),
     leads: new PrismaLeadsRepository(db),
     ipd: new PrismaIpdRepository(db),
+    emergency: new PrismaEmergencyRepository(db),
+    ot: new PrismaOtRepository(db),
   };
 }
 
@@ -139,6 +149,7 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
   const radiology = new RadiologyService(repos, uow as never, billing, opd);
   lab.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
   radiology.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
+  const ipd = new IpdService(repos, uow as never, billing, opd, patients, lab);
   return {
     repos,
     uow,
@@ -164,7 +175,9 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     hr: new HrService(repos, uow),
     accounts: new AccountsService(repos, uow),
     leads: new LeadsService(repos, uow, messaging, settings),
-    ipd: new IpdService(repos, uow as never, billing, opd, patients, lab),
+    ipd,
+    emergency: new EmergencyService(repos, uow as never, opd, patients, ipd, settings),
+    ot: new OtService(repos, uow as never, billing, opd, patients, schedule, settings),
   };
 }
 

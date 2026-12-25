@@ -45,6 +45,11 @@ export const settingSchemas = {
     services: z.array(z.string().min(1).max(80)).max(30),
     reviewUrl: z.preprocess((v) => (v === "" ? undefined : v), z.url().max(500).optional()),
   }),
+  "ot.consent": z.strictObject({
+    version: z.string().min(1).max(20),
+    en: z.string().min(10).max(4000),
+    hi: z.string().min(10).max(4000),
+  }),
   "opd.options": z.strictObject({
     tokenPrefixByDoctor: z.boolean(),
     autoCreateConsultationCharge: z.boolean(),
@@ -82,5 +87,10 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
     },
   },
   website: { onlineBooking: true, headline: "Caring for your family", about: "", services: ["General consultation", "Child care", "Health check-up"] },
+  "ot.consent": {
+    version: "draft-1",
+    en: "The doctor has explained the operation, why it is needed, other choices, the expected benefits and the possible risks, including anaesthesia risks. I had the chance to ask questions. I agree to the operation and to any urgent extra step the team must take for my safety during it. (Draft wording: the hospital must review it before use.)",
+    hi: "डॉक्टर ने मुझे ऑपरेशन, उसकी ज़रूरत, दूसरे विकल्प, अपेक्षित फ़ायदे और बेहोशी सहित संभावित जोखिम समझाए हैं। मुझे सवाल पूछने का मौका मिला। मैं ऑपरेशन और उसके दौरान मेरी सुरक्षा के लिए ज़रूरी किसी भी अतिरिक्त कदम के लिए सहमत हूँ। (ड्राफ़्ट: इस्तेमाल से पहले अस्पताल इसकी समीक्षा करे।)",
+  },
   "opd.options": { tokenPrefixByDoctor: false, autoCreateConsultationCharge: true, noShowAfterMinutes: 120 },
 };

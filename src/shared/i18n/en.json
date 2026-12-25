@@ -53,7 +53,8 @@
     "menu": "Menu",
     "charactersLeft": "{count} characters left",
     "of": "of",
-    "none": "None"
+    "none": "None",
+    "change": "Change"
   },
   "brand": {
     "tagline": "Simple software for clinics and hospitals"
@@ -475,6 +476,29 @@
       "noActiveOrder": "This medicine order is stopped.",
       "doseRecorded": "This dose is already recorded.",
       "notScheduled": "This dose time is not in the order."
+    },
+    "er": {
+      "alreadyOpen": "This patient already has an open emergency case.",
+      "bedNeeded": "Choose a bed to admit.",
+      "closed": "This emergency case is closed.",
+      "mlcExists": "An MLC is already filed for this case.",
+      "notWaiting": "Treatment has already started."
+    },
+    "ot": {
+      "anaesthetistBusy": "The anaesthetist has another surgery at this time.",
+      "checklistIncomplete": "Complete the sign-in and time-out checklist first.",
+      "closed": "This surgery is finished or cancelled.",
+      "consentNeeded": "Consent is not recorded. Only an authorised doctor can continue without it.",
+      "notScheduled": "This surgery is not in booked state.",
+      "notStarted": "This surgery has not started.",
+      "noteSigned": "The operative note is signed and cannot change.",
+      "pastStart": "The start time is in the past.",
+      "roomBusy": "This theatre is booked at this time.",
+      "roomExists": "A theatre with this name exists.",
+      "roomInactive": "This theatre is not in use.",
+      "sameDoctor": "Surgeon and anaesthetist must be different people.",
+      "signOutIncomplete": "Complete the sign-out checklist first.",
+      "surgeonBusy": "The surgeon has another surgery at this time."
     }
   },
   "errors": {
@@ -555,7 +579,8 @@
       "PRESCRIPTION": "Old prescription",
       "ID": "ID proof",
       "OTHER": "Other"
-    }
+    },
+    "hospitalHistory": "Emergency, admissions and surgeries"
   },
   "doctor": {
     "title": "Doctors & schedule",
@@ -734,6 +759,9 @@
       "pendingReports": "{count} lab or radiology report(s) are not ready yet.",
       "early": "This dose is {minutes} minutes early.",
       "late": "This dose is {minutes} minutes late."
+    },
+    "ot": {
+      "noConsent": "Consent is not recorded. Continue only in an emergency, with the reason."
     }
   },
   "rx": {
@@ -1133,6 +1161,136 @@
     "orderStatus": {
       "ACTIVE": "Active",
       "STOPPED": "Stopped"
+    }
+  },
+  "er": {
+    "addAddendum": "Add addendum",
+    "addendum": "Addendum (correction or new finding)",
+    "approxAge": "Approx. age (years)",
+    "board": "Emergency board",
+    "boardHint": "Not yet triaged first, then by severity. Updates every 30 seconds.",
+    "broughtBy": "Brought by",
+    "close": "Close case",
+    "closedToday": "Closed today",
+    "complaint": "Main complaint",
+    "description": "Identifying marks / description",
+    "fileMlc": "File MLC",
+    "identify": "Complete or merge patient details",
+    "identifyHint": "Patient not identified yet. Treatment can continue; complete the details or merge with an existing record when known. Nothing recorded here is lost.",
+    "incident": "Incident (as told)",
+    "informedAt": "Police informed at",
+    "informedTo": "Police informed (name / post)",
+    "injuries": "Injuries found",
+    "mlc": "Medico-legal case (MLC)",
+    "mlcFinal": "Once filed, an MLC cannot be edited. Later corrections are added as addenda.",
+    "monitoring": "Monitoring chart",
+    "newCase": "New emergency patient",
+    "notTriaged": "Not triaged",
+    "outcome": "Outcome",
+    "policeStation": "Police station",
+    "register": "Register and treat",
+    "startTreatment": "Start treatment",
+    "triage": "Triage",
+    "unknownHint": "Patient not known? Leave the search empty and press Register — no details are required.",
+    "levels": {
+      "RED": "Red — immediate",
+      "ORANGE": "Orange — very urgent",
+      "YELLOW": "Yellow — urgent",
+      "GREEN": "Green — standard",
+      "BLUE": "Blue — non-urgent"
+    },
+    "status": {
+      "WAITING": "Waiting",
+      "IN_TREATMENT": "In treatment",
+      "CLOSED": "Closed"
+    },
+    "outcomes": {
+      "DISCHARGED": "Discharged home",
+      "ADMITTED": "Admitted",
+      "REFERRED": "Referred",
+      "LAMA": "Left against advice",
+      "DIED": "Died"
+    },
+    "mon": {
+      "time": "Time",
+      "pulse": "Pulse",
+      "systolic": "BP sys",
+      "diastolic": "BP dia",
+      "spo2": "SpO2 %",
+      "respRate": "Resp.",
+      "temperatureC": "Temp °C",
+      "gcs": "GCS",
+      "fio2": "FiO2 %",
+      "ventMode": "Vent mode",
+      "intakeMl": "Intake ml",
+      "outputMl": "Output ml",
+      "balance": "Fluid balance"
+    }
+  },
+  "ot": {
+    "addItem": "Add",
+    "addRoom": "Add theatre",
+    "anaesthesiaType": "Anaesthesia type",
+    "anaesthetist": "Anaesthetist",
+    "cancel": "Cancel surgery",
+    "cancelled": "Cancelled",
+    "charge": "Surgery charge (₹)",
+    "checklist": "Safety checklist",
+    "complete": "Finish surgery",
+    "consent": "Consent",
+    "consentBy": "Consent given by",
+    "consentVersion": "Consent text version",
+    "consumables": "Consumables used",
+    "details": "Details",
+    "duration": "Duration (minutes)",
+    "emergency": "Emergency",
+    "ended": "Ended",
+    "free": "Free all day",
+    "item": "Item",
+    "noConsent": "Consent not recorded.",
+    "noRooms": "Add an operation theatre first.",
+    "opNote": "Operative note",
+    "overridden": "Started with emergency override",
+    "overrideHint": "Checklist is not complete. Only for an emergency surgery, a doctor allowed to override may start with a written reason.",
+    "overrideReason": "Reason for starting now",
+    "procedure": "Procedure",
+    "recordConsent": "Record consent",
+    "relation": "Relation to patient",
+    "room": "Theatre",
+    "rooms": "Theatres",
+    "schedule": "Book surgery",
+    "signNote": "Sign note",
+    "start": "Start surgery",
+    "started": "Started",
+    "surgeon": "Surgeon",
+    "witness": "Witness",
+    "status": {
+      "SCHEDULED": "Booked",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "phase": {
+      "signIn": "Before anaesthesia (sign in)",
+      "timeOut": "Before incision (time out)",
+      "signOut": "Before leaving theatre (sign out)"
+    },
+    "check": {
+      "identityConfirmed": "Patient identity confirmed",
+      "siteMarked": "Site marked",
+      "consentChecked": "Consent checked",
+      "anaesthesiaCheck": "Anaesthesia machine and medicines checked",
+      "allergyChecked": "Allergies checked",
+      "airwayRisk": "Airway risk assessed",
+      "bloodLossRisk": "Blood loss risk assessed; blood arranged if needed",
+      "teamIntroduced": "Team members introduced",
+      "procedureConfirmed": "Patient, site and procedure confirmed aloud",
+      "antibioticGiven": "Antibiotic given in time (or not needed)",
+      "imagingReady": "Needed imaging displayed",
+      "procedureRecorded": "Procedure name recorded",
+      "countsCorrect": "Instrument, swab and needle counts correct",
+      "specimenLabelled": "Specimens labelled",
+      "equipmentIssues": "Equipment problems noted"
     }
   }
 }

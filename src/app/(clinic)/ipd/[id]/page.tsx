@@ -7,6 +7,8 @@ import { NotFoundError } from "@/shared/errors";
 import { getT } from "@/shared/i18n/server";
 import { Badge, PageHeader, Section } from "@/shared/ui/display";
 import { VitalsForm } from "../../opd/vitals-form";
+import { MonitoringForm } from "../../emergency/emergency-client";
+import { MonitoringTable } from "../../emergency/monitoring-table";
 import { DischargeButton, MarButton, MedOrderForm, NoteForm, StopMed, SummaryForm, TransferForm } from "../ipd-client";
 
 export default async function AdmissionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +30,8 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
     ctx.services.ipd.marForDay(id), ctx.services.ipd.notes(id), ctx.services.ipd.summary(id), ctx.services.opd.vitalsForPatient([adm.patientId], 8),
   ]);
   const finalBill = adm.status === "DISCHARGED" ? (await ctx.services.billing.listInvoices({ patientId: adm.patientId, limit: 50 })).items.find((i) => i.encounterId === adm.encounterId) ?? null : null;
+  const showChart = ctx.tenant.modules.has("emergency") && ctx.permissions.has("icu.chart");
+  const monitoring = showChart ? await ctx.services.emergency.monitoring(adm.encounterId) : [];
   const beds = wards.flatMap((w) => w.beds.map((b) => ({ ...b, label: `${w.name} · ${b.code}` })));
   const admitted = adm.status === "ADMITTED";
   const can = (p: string) => ctx.permissions.has(p) && ctx.tenant.access.mode !== "READ_ONLY";
@@ -62,8 +66,14 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
         </Section>
         <Section title={t("ipd.notes")}>
           {admitted && can("nursing.chart") ? <NoteForm admissionId={id} /> : null}
-          <ul className="mt-2 space-y-1 text-sm">{notes.map((n, i) => <li key={i}><Badge>{n.kind}</Badge> <span className="text-muted-foreground">{formatIstDateTime(n.createdAt, locale)}</span> <span className="whitespace-pre-wrap">{n.note}</span></li>)}</ul>
+          <ul className="mt-2 space-y-1 text-sm">{notes.map((n, i) => <li key={i}><Badge>{t(n.kind === "HANDOVER" ? "ipd.handover" : "ipd.note")}</Badge> <span className="text-muted-foreground">{formatIstDateTime(n.createdAt, locale)}</span> <span className="whitespace-pre-wrap">{n.note}</span></li>)}</ul>
         </Section>
+        {showChart ? (
+          <Section title={t("er.monitoring")} className="xl:col-span-2">
+            {admitted && can("icu.chart") ? <div className="mb-4"><MonitoringForm encounterId={adm.encounterId} /></div> : null}
+            <MonitoringTable rows={monitoring} t={t} locale={locale} emptyText={t("common.none")} />
+          </Section>
+        ) : null}
         <Section title={t("ipd.summary")}>
           <SummaryForm admissionId={id} summary={summary ? { ...summary, signedAt: summary.signedAt?.toISOString() ?? null } : null} canEdit={can("ipd.discharge")} canSign={can("prescription.sign")} />
         </Section>

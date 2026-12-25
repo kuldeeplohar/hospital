@@ -27,6 +27,13 @@ Every item here can be changed later without losing data.
 | 13 | Triage scale | Five colour levels (Red, Orange, Yellow, Green, Blue). Confirm if you use a different scale. |
 | 14 | Unknown patient naming | "Unknown Male/Female — ER-YYYY-NNNNN". When identified, the record is merged into the real patient without deleting any history. |
 | 15 | MLC record | Once filed, it cannot be edited — only additions. |
-| 16 | OT emergency override | A surgeon can start surgery with an incomplete checklist only with a written reason. It is shown in red on the record. |
+| 16 | OT emergency override | Only a surgery marked **Emergency**, started by a user with `ot.emergency-override`, may start with an incomplete sign-in/time-out checklist, and only with a written reason. It is shown in red on the record and in the audit log. |
+| 17 | Missing OT consent | A warning. Only a user with `ot.emergency-override` can continue, with a reason. Everyone else is blocked. |
+| 18 | OT consent wording | A draft text is in settings (`ot.consent`, version `draft-1`). Each recorded consent stores the text version. The hospital must replace the draft with its reviewed wording. |
+| 19 | OT consumables and stock | Consumables are billed as OT charges on the encounter. They are **not** deducted from pharmacy stock yet. Confirm if OT store stock must be tracked. |
+| 20 | Emergency charges | No automatic emergency fee. Staff add charges (procedures, medicines) to the emergency encounter. Confirm if a fixed ER registration fee is needed. |
+| 21 | Same patient in two surgeries at once | Not blocked (room, surgeon and anaesthetist are). Confirm if needed. |
+| 22 | Monitoring frequency | No fixed interval. Confirm if ICU entries are required hourly, with an alert when overdue. |
+| 23 | Emergency patient admitted from ER | The ER case closes as "Admitted" and a new IPD admission opens on the chosen bed. ER charges stay on the ER encounter (separate bill). Confirm if they should move to the IPD bill. |
 
 Write your answers in a copy of this file and share it. Nothing in this list is a legal opinion.
