@@ -25,6 +25,9 @@ export function proxy(request: NextRequest) {
     "img-src 'self' blob: data:",
     "font-src 'self' data:",
     "connect-src 'self'",
+    // Only the patient app service worker; 'strict-dynamic' would otherwise block it.
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "media-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

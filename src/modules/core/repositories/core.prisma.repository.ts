@@ -37,6 +37,13 @@ class PrismaBranchRepository implements BranchRepository {
   createDepartment(data: { branchId: string; name: string; isDefault?: boolean }, actorId: string) {
     return this.db.department.create({ data: { ...data, isDefault: data.isDefault ?? false, createdBy: actorId }, select: deptSelect });
   }
+  async staffBranchIds(staffId: string) {
+    return (await this.db.staffBranch.findMany({ where: { staffId }, select: { branchId: true } })).map((r) => r.branchId);
+  }
+  async setStaffBranches(staffId: string, branchIds: string[], actorId: string) {
+    await this.db.staffBranch.deleteMany({ where: { staffId, branchId: { notIn: branchIds } } });
+    if (branchIds.length) await this.db.staffBranch.createMany({ data: branchIds.map((branchId) => ({ staffId, branchId, createdBy: actorId })), skipDuplicates: true });
+  }
 }
 
 class PrismaSettingRepository implements SettingRepository {

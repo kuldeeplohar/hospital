@@ -10,7 +10,7 @@ export default async function ReceptionPage({ searchParams }: { searchParams: Pr
   const { ctx } = g;
   const { t, locale } = await getT();
   const sp = await searchParams;
-  const [doctors, today] = await Promise.all([ctx.services.schedule.listDoctors({ activeOnly: true }), ctx.services.appointments.listDay({ businessDate: istDate() })]);
+  const [doctors, today] = await Promise.all([ctx.services.schedule.listDoctors({ activeOnly: true }), ctx.services.appointments.listDay({ businessDate: istDate(), branchId: ctx.actor.branchId })]);
   const preset = sp.patientId && /^[0-9a-f-]{36}$/i.test(sp.patientId) ? await ctx.services.repos.patients.findById(sp.patientId) : null;
   return (
     <>

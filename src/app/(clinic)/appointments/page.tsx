@@ -7,6 +7,7 @@ import { Badge, PageHeader, Table, Td, Th } from "@/shared/ui/display";
 import { Input, Select } from "@/shared/ui/form-controls";
 import { StateView } from "@/shared/ui/states";
 import { AppointmentActions } from "./appointment-actions";
+import { VideoButton } from "./video-button";
 
 const tone = (s: string) => (["COMPLETED", "CHECKED_IN", "IN_CONSULTATION"].includes(s) ? "success" : ["CANCELLED", "NO_SHOW", "EXPIRED"].includes(s) ? "neutral" : "info") as "success" | "neutral" | "info";
 
@@ -18,8 +19,9 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const date = sp.date && isIsoDate(sp.date) ? sp.date : istDate();
   const doctorId = sp.doctorId && /^[0-9a-f-]{36}$/i.test(sp.doctorId) ? sp.doctorId : undefined;
-  const [list, doctors] = await Promise.all([ctx.services.appointments.listDay({ businessDate: date, doctorId }), ctx.services.schedule.listDoctors({ activeOnly: true })]);
+  const [list, doctors] = await Promise.all([ctx.services.appointments.listDay({ businessDate: date, doctorId, branchId: ctx.actor.branchId }), ctx.services.schedule.listDoctors({ activeOnly: true })]);
   const writable = ctx.tenant.access.mode !== "READ_ONLY";
+  const canVideo = writable && ctx.tenant.modules.has("extensions") && ctx.permissions.has("video.consult") && ctx.services.video.enabled();
   return (
     <>
       <PageHeader
@@ -50,7 +52,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
                 <Td>{a.doctorName}</Td>
                 <Td><Badge tone={tone(a.status)}>{t(`appt.status.${a.status}`)}</Badge></Td>
                 <Td>{t(`appt.sources.${a.source}`)}</Td>
-                <Td>{writable ? <AppointmentActions appt={{ id: a.id, version: a.version, status: a.status, doctorId: a.doctorId, isToday: a.businessDate === istDate() }} perms={{ update: ctx.permissions.has("appointment.update"), cancel: ctx.permissions.has("appointment.cancel"), checkIn: ctx.permissions.has("opd.token.create") }} /> : null}</Td>
+                <Td>{writable ? <AppointmentActions appt={{ id: a.id, version: a.version, status: a.status, doctorId: a.doctorId, isToday: a.businessDate === istDate() }} perms={{ update: ctx.permissions.has("appointment.update"), cancel: ctx.permissions.has("appointment.cancel"), checkIn: ctx.permissions.has("opd.token.create") }} /> : null}{canVideo && a.patientId && ["BOOKED", "CONFIRMED", "CHECKED_IN"].includes(a.status) ? <VideoButton appointmentId={a.id} /> : null}</Td>
               </tr>
             ))}
           </tbody>

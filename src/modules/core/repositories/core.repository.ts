@@ -7,6 +7,9 @@ export interface BranchRepository {
   create(data: Omit<Branch, "id">, actorId: string): Promise<Branch>;
   departments(branchId?: string): Promise<Department[]>;
   createDepartment(data: { branchId: string; name: string; isDefault?: boolean }, actorId: string): Promise<Department>;
+  /** Extra branches a staff member may work in (besides the home branch). */
+  staffBranchIds(staffId: string): Promise<string[]>;
+  setStaffBranches(staffId: string, branchIds: string[], actorId: string): Promise<void>;
 }
 
 export interface SettingRepository {

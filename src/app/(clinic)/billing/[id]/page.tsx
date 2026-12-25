@@ -25,6 +25,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
     throw e;
   }
   const { invoice, payments, refunds, credits } = data;
+  if (ctx.actor.branchScoped && invoice.branchId !== ctx.actor.branchId) notFound();
   const patient = await ctx.services.patients.get(invoice.patientId);
   const ids = await ctx.services.patients.historyIds(patient.id);
   const [advance, services, charges] = await Promise.all([

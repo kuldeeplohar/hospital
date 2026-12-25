@@ -18,7 +18,7 @@ export interface OpdRepository {
   findToken(id: string): Promise<QueueToken | null>;
   tokenForEncounter(encounterId: string): Promise<QueueToken | null>;
   moveToken(id: string, expectedVersion: number, from: TokenStatus, to: TokenStatus): Promise<QueueToken>;
-  queue(params: { businessDate: string; doctorId?: string; includeDone?: boolean }): Promise<QueueRow[]>;
+  queue(params: { businessDate: string; doctorId?: string; includeDone?: boolean; branchId?: string }): Promise<QueueRow[]>;
   addVitals(data: VitalsInput & { branchId: string; patientId: string; encounterId: string | null; recordedAt: Date; warningNotes: unknown }, actorId: string): Promise<VitalsRecord>;
   vitalsForPatient(patientIds: string[], limit: number): Promise<VitalsRecord[]>;
 }

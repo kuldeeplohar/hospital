@@ -29,7 +29,8 @@
     "handover": "tsx scripts/handover.ts",
     "setup:dev": "npm run control:migrate && npm run seed:demo",
     "tenant:restore": "tsx --conditions=react-server scripts/tenant-restore.ts",
-    "demo:reset": "tsx --conditions=react-server scripts/demo-reset.ts"
+    "demo:reset": "tsx --conditions=react-server scripts/demo-reset.ts",
+    "load-test": "tsx --conditions=react-server scripts/load-test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
@@ -46,7 +47,6 @@
     "file-type": "^22.4.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
-    "nodemailer": "^8.0.2",
     "pg": "^8.23.1",
     "pg-boss": "^12.43.0",
     "pino": "^10.4.0",
@@ -66,7 +66,6 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.5",
-    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",

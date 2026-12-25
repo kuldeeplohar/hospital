@@ -1,4 +1,4 @@
-import type { Actor } from "@/modules/core/domain/types";
+import { sameBranchOrNotFound, type Actor } from "@/modules/core/domain/types";
 import type { CoreRepositories } from "@/modules/core/repositories/core.repository";
 import type { BillingRepository } from "@/modules/billing/repositories/billing.repository";
 import type { BillingService } from "@/modules/billing/services/billing.service";
@@ -31,11 +31,11 @@ export class IpdService {
     private readonly lab: LabService,
   ) {}
 
-  wards() {
-    return this.repos.ipd.wards();
+  wards(branchId?: string) {
+    return this.repos.ipd.wards(branchId);
   }
-  active() {
-    return this.repos.ipd.activeAdmissions();
+  active(branchId?: string) {
+    return this.repos.ipd.activeAdmissions(branchId);
   }
   async get(id: string): Promise<AdmissionRow> {
     const a = await this.repos.ipd.findAdmission(id);
@@ -69,6 +69,7 @@ export class IpdService {
   async admit(actor: Actor, input: { patientId: string; bedId: string; doctorId?: string; reason?: string; advance?: number; advanceMode?: "CASH" | "UPI" | "CARD" | "BANK"; advanceReference?: string; idempotencyKey: string }) {
     const bed = await this.repos.ipd.findBed(input.bedId);
     if (!bed) throw new NotFoundError("bed");
+    sameBranchOrNotFound(actor, bed.branchId, "bed");
     if (bed.status !== "AVAILABLE") throw new BlockedError("BED_NOT_AVAILABLE", "v.ipd.bedNotAvailable", "bedId", { status: bed.status });
     const result = await this.uow.run(async (r) => {
       const claim = await r.idempotency.claim("ipd.admit", input.idempotencyKey, actor.id);
@@ -94,6 +95,7 @@ export class IpdService {
   /** Block: transfer to the same bed or to a bed that is not available. */
   async transfer(actor: Actor, input: { admissionId: string; toBedId: string }, at = new Date()) {
     const adm = await this.get(input.admissionId);
+    sameBranchOrNotFound(actor, adm.branchId, "admission");
     if (adm.status !== "ADMITTED") throw new BlockedError("NOT_ADMITTED", "v.ipd.notAdmitted");
     const current = adm.stays.find((s) => s.endAt === null);
     if (current?.bedId === input.toBedId) throw new BlockedError("SAME_BED", "v.ipd.sameBed", "toBedId");
@@ -136,6 +138,7 @@ export class IpdService {
    */
   async discharge(actor: Actor, input: { admissionId: string; acknowledgedWarnings: AcknowledgedWarning[] }, at = new Date()) {
     const adm = await this.get(input.admissionId);
+    sameBranchOrNotFound(actor, adm.branchId, "admission");
     if (adm.status !== "ADMITTED") throw new BlockedError("NOT_ADMITTED", "v.ipd.notAdmitted");
     if (at <= adm.admittedAt) throw new ValidationError({ dischargedAt: ["v.ipd.dischargeBeforeAdmission"] });
     const ids = await this.patients.historyIds(adm.patientId);

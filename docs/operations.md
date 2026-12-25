@@ -64,3 +64,14 @@ Rollback: redeploy the previous image tag. No schema rollback is needed because 
 
 - `SINGLE_TENANT=true` serves one client regardless of hostname.
 - `npm run handover` writes `handover/clinic-setu-<date>/` from Git's file list, excluding `.env*`, `.data`, local storage and Git history, and refuses if it finds anything that looks like a secret.
+
+## Hospital jobs and settings (Phases 9–12)
+
+| Job | When (IST) | What |
+|---|---|---|
+| `ipd.daily-charges` | 00:10 daily | Posts completed bed days for every admitted patient (midnight census). Safe to run again. |
+| `store.equipment-service-due` | 06:30 daily | Marks equipment "service due soon" (7 days before) or "overdue". Safe to run again. |
+
+- `VIDEO_PROVIDER` / `VIDEO_JITSI_BASE_URL`: see README. Empty means video is off.
+- Patient app sign-in codes travel through the WhatsApp outbox: keep `npm run worker` running.
+- The patient app service worker is served from `/app-sw.js` with `Service-Worker-Allowed: /app/`; keep that header if a reverse proxy rewrites headers.

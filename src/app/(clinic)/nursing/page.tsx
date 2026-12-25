@@ -10,7 +10,7 @@ export default async function NursingPage() {
   if (!g.ok) return g.element;
   const { ctx } = g;
   const { t, locale } = await getT();
-  const active = await ctx.services.ipd.active();
+  const active = await ctx.services.ipd.active(ctx.actor.branchId);
   const patients = await ctx.services.repos.patients.findManyByIds(active.map((a) => a.patientId));
   const mars = await Promise.all(active.map((a) => ctx.services.ipd.marForDay(a.id)));
   const now = currentInstant().getTime();

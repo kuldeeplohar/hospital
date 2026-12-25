@@ -13,7 +13,7 @@ export default async function IpdPage() {
   if (!g.ok) return g.element;
   const { ctx } = g;
   const { t, locale } = await getT();
-  const [wards, active] = await Promise.all([ctx.services.ipd.wards(), ctx.services.ipd.active()]);
+  const [wards, active] = await Promise.all([ctx.services.ipd.wards(ctx.actor.branchId), ctx.services.ipd.active(ctx.actor.branchId)]);
   const patients = await ctx.services.repos.patients.findManyByIds(active.map((a) => a.patientId));
   const can = (p: string) => ctx.permissions.has(p) && ctx.tenant.access.mode !== "READ_ONLY";
   const occupant = (bedId: string) => active.find((a) => a.stays.some((s) => s.bedId === bedId && !s.endAt));

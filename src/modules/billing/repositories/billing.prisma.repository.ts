@@ -164,9 +164,10 @@ export class PrismaBillingRepository implements BillingRepository {
       WHERE id = ${invoiceId}::uuid AND status = 'FINAL' AND "totalPaise" - "creditedPaise" >= ${amount}`;
     return n === 1;
   }
-  async listInvoices({ patientId, withDues, businessDate, cursor, limit }: { patientId?: string; withDues?: boolean; businessDate?: string; cursor?: string; limit: number }) {
+  async listInvoices({ patientId, withDues, businessDate, cursor, limit, branchId }: { patientId?: string; withDues?: boolean; businessDate?: string; cursor?: string; limit: number; branchId?: string }) {
     const rows = await this.db.invoice.findMany({
       where: {
+        ...(branchId ? { branchId } : {}),
         ...(patientId ? { patientId } : {}),
         ...(withDues ? { status: "FINAL" as const, duePaise: { gt: 0 } } : {}),
         ...(businessDate ? { businessDate: dateToDb(businessDate) } : {}),

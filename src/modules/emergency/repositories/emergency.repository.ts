@@ -1,5 +1,5 @@
 export interface ErCaseRow {
-  id: string; number: string; patientId: string; encounterId: string; arrivedAt: Date; complaint: string | null; broughtBy: string | null;
+  id: string; branchId: string; number: string; patientId: string; encounterId: string; arrivedAt: Date; complaint: string | null; broughtBy: string | null;
   triageLevel: string | null; triagedAt: Date | null; status: string; outcome: string | null; outcomeNote: string | null; closedAt: Date | null;
   admissionId: string | null; version: number;
 }
@@ -16,7 +16,7 @@ export interface MonitoringRow {
 export interface EmergencyRepository {
   createCase(data: { branchId: string; number: string; patientId: string; encounterId: string; arrivedAt: Date; complaint: string | null; broughtBy: string | null }, actorId: string): Promise<ErCaseRow>;
   findCase(id: string): Promise<ErCaseRow | null>;
-  openCases(): Promise<ErCaseRow[]>;
+  openCases(branchId?: string): Promise<ErCaseRow[]>;
   casesForPatients(patientIds: string[], limit: number): Promise<ErCaseRow[]>;
   closedSince(since: Date): Promise<ErCaseRow[]>;
   /** Optimistic update; throws StaleVersionError when the version moved. */

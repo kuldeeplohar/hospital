@@ -20,7 +20,7 @@ export default async function StorePage() {
   const ipdOn = ctx.tenant.modules.has("ipd");
   const [blood, ambulances, trips, equipment, active, wards] = await Promise.all([
     ctx.services.store.bloodStock(), ctx.services.store.ambulances(), ctx.services.store.trips(30), ctx.services.store.equipment(),
-    ipdOn ? ctx.services.ipd.active() : Promise.resolve([]), ipdOn ? ctx.services.ipd.wards() : Promise.resolve([]),
+    ipdOn ? ctx.services.ipd.active(ctx.actor.branchId) : Promise.resolve([]), ipdOn ? ctx.services.ipd.wards(ctx.actor.branchId) : Promise.resolve([]),
   ]);
   const diets = await ctx.services.store.activeDiets(active.map((a) => a.id));
   const patients = await ctx.services.repos.patients.findManyByIds([...active.map((a) => a.patientId), ...trips.flatMap((x) => (x.patientId ? [x.patientId] : []))]);

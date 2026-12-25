@@ -100,3 +100,19 @@ test("no horizontal page scroll at 360 px on the main screens", async ({ page })
     expect(overflow, path).toBeLessThanOrEqual(1);
   }
 });
+
+test("patient app: installable shell, service worker for the offline page, unknown number reveals nothing", async ({ page }) => {
+  await page.goto(`${clinic("demo-hospital")}/app`);
+  await expect(page).toHaveURL(/\/app\/login/);
+  const manifest = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(manifest).toBe("/app/manifest.webmanifest");
+  const scope = await page.evaluate(async () => {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise<null>((r) => setTimeout(() => r(null), 15_000))]);
+    return reg ? reg.scope : null;
+  });
+  expect(scope).toMatch(/\/app\/$/);
+  await page.getByLabel("Mobile number").fill("9555500001");
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByText("If this number is registered with the clinic")).toBeVisible();
+  await noHorizontalScroll(page);
+});

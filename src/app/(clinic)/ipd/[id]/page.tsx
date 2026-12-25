@@ -28,6 +28,7 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
     if (e instanceof NotFoundError) notFound();
     throw e;
   }
+  if (ctx.actor.branchScoped && adm.branchId !== ctx.actor.branchId) notFound();
   const [patient, allergies, wards, orders, mar, notes, summary, vitals] = await Promise.all([
     ctx.services.patients.get(adm.patientId), ctx.services.patients.activeAllergies(adm.patientId), ctx.services.ipd.wards(), ctx.services.ipd.medOrders(id),
     ctx.services.ipd.marForDay(id), ctx.services.ipd.notes(id), ctx.services.ipd.summary(id), ctx.services.opd.vitalsForPatient([adm.patientId], 8),

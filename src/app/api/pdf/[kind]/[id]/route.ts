@@ -55,6 +55,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
       name = `${c.number}.pdf`;
     } else if (kind === "invoice") {
       const { invoice, payments } = await ctx.services.billing.get(id);
+      if (ctx.actor.branchScoped && invoice.branchId !== ctx.actor.branchId) throw new NotFoundError("invoice");
       const { clinic, patient } = await headers(ctx, invoice.patientId);
       html = invoiceHtml(invoice, clinic, patient, payments, { compact: size !== "A4" });
       name = `${invoice.number ?? "draft"}.pdf`;

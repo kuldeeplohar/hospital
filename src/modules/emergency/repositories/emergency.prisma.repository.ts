@@ -4,7 +4,7 @@ import { BlockedError, StaleVersionError, isUniqueViolation } from "@/shared/err
 import type { EmergencyRepository, ErCaseRow, MlcRow, MonitoringRow } from "./emergency.repository";
 
 const toCase = (r: Prisma.EmergencyCaseGetPayload<object>): ErCaseRow => ({
-  id: r.id, number: r.number, patientId: r.patientId, encounterId: r.encounterId, arrivedAt: r.arrivedAt, complaint: r.complaint, broughtBy: r.broughtBy,
+  id: r.id, branchId: r.branchId, number: r.number, patientId: r.patientId, encounterId: r.encounterId, arrivedAt: r.arrivedAt, complaint: r.complaint, broughtBy: r.broughtBy,
   triageLevel: r.triageLevel, triagedAt: r.triagedAt, status: r.status, outcome: r.outcome, outcomeNote: r.outcomeNote, closedAt: r.closedAt,
   admissionId: r.admissionId, version: r.version,
 });
@@ -29,8 +29,8 @@ export class PrismaEmergencyRepository implements EmergencyRepository {
     const r = await this.db.emergencyCase.findUnique({ where: { id } });
     return r ? toCase(r) : null;
   }
-  async openCases() {
-    return (await this.db.emergencyCase.findMany({ where: { status: { not: "CLOSED" } }, orderBy: { arrivedAt: "asc" }, take: 200 })).map(toCase);
+  async openCases(branchId?: string) {
+    return (await this.db.emergencyCase.findMany({ where: { status: { not: "CLOSED" }, ...(branchId ? { branchId } : {}) }, orderBy: { arrivedAt: "asc" }, take: 200 })).map(toCase);
   }
   async casesForPatients(patientIds: string[], limit: number) {
     return (await this.db.emergencyCase.findMany({ where: { patientId: { in: patientIds } }, orderBy: { arrivedAt: "desc" }, take: limit })).map(toCase);

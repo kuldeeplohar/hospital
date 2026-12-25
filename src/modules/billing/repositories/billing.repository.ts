@@ -48,7 +48,7 @@ export interface BillingRepository {
   applyPayment(invoiceId: string, amountPaise: number): Promise<boolean>;
   applyRefund(invoiceId: string, amountPaise: number): Promise<boolean>;
   applyCredit(invoiceId: string, amountPaise: number): Promise<boolean>;
-  listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: string; cursor?: string; limit: number }): Promise<Page<InvoiceListItem>>;
+  listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: string; cursor?: string; limit: number; branchId?: string }): Promise<Page<InvoiceListItem>>;
   patientDues(patientIds: string[], excludeInvoiceId?: string): Promise<number>;
   /** Final invoices with a due, per invoice (for splitting insurer and patient parts). */
   invoiceDues(patientIds: string[], excludeInvoiceId?: string): Promise<{ id: string; due: number }[]>;

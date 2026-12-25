@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { guardPage } from "@/shared/auth/page";
 import { formatIstDateTime } from "@/shared/dates";
@@ -15,6 +16,7 @@ export default async function EmergencyCasePage({ params }: { params: Promise<{ 
   const { id } = await params;
   const { t, locale } = await getT();
   const c = await ctx.services.emergency.get(id);
+  if (ctx.actor.branchScoped && c.branchId !== ctx.actor.branchId) notFound();
   const [patient, allergies, mlc, monitoring] = await Promise.all([
     ctx.services.patients.get(c.patientId), ctx.services.patients.activeAllergies(c.patientId), ctx.services.emergency.mlc(id), ctx.services.emergency.monitoring(c.encounterId),
   ]);
@@ -22,7 +24,7 @@ export default async function EmergencyCasePage({ params }: { params: Promise<{ 
   const can = (p: string) => ctx.permissions.has(p) && writable;
   const open = c.status !== "CLOSED";
   const beds = open && ctx.tenant.modules.has("ipd") && can("ipd.admit")
-    ? (await ctx.services.ipd.wards()).flatMap((w) => w.beds.filter((b) => b.status === "AVAILABLE").map((b) => ({ id: b.id, label: `${w.name} · ${b.code}` })))
+    ? (await ctx.services.ipd.wards(ctx.actor.branchId)).flatMap((w) => w.beds.filter((b) => b.status === "AVAILABLE").map((b) => ({ id: b.id, label: `${w.name} · ${b.code}` })))
     : [];
   const target = patient.mergedIntoId ? await ctx.services.repos.patients.findById(patient.mergedIntoId) : null;
   return (

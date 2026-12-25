@@ -13,7 +13,7 @@ import { createDatabaseIfMissing, dropDatabaseIfExists, loadMigrations, migrateD
 import { arg } from "./_cli";
 
 // Objects created by hand-written SQL that Prisma does not know; never drop them.
-const RAW_OBJECTS = ["branch_single_default", "department_single_default", "client_domain_single_primary", "patient_name_trgm"];
+const RAW_OBJECTS = ["branch_single_default", "department_single_default", "client_domain_single_primary", "patient_name_trgm", "staff_branch_staff_fkey", "staff_branch_branch_fkey"];
 
 async function main() {
   const target = arg("target");

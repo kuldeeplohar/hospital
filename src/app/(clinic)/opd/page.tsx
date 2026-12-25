@@ -16,7 +16,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const doctors = await ctx.services.schedule.listDoctors({ activeOnly: true });
   const ownDoctor = ctx.staff ? await ctx.services.schedule.doctorForStaff(ctx.staff.id) : null;
   const doctorId = sp.doctorId && /^[0-9a-f-]{36}$/i.test(sp.doctorId) ? sp.doctorId : ownDoctor?.id;
-  const queue = await ctx.services.opd.queue({ doctorId });
+  const queue = await ctx.services.opd.queue({ doctorId, branchId: ctx.actor.branchId });
   const canManage = ctx.permissions.has("opd.queue.manage") && ctx.tenant.access.mode !== "READ_ONLY";
   const canVitals = ctx.permissions.has("vitals.record") && ctx.tenant.access.mode !== "READ_ONLY";
   const canConsult = ctx.permissions.has("prescription.write") && ctx.tenant.modules.has("prescriptions");

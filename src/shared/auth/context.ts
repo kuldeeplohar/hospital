@@ -1,10 +1,11 @@
 import "server-only";
 import { cache } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { randomToken, sha256 } from "@/shared/crypto";
 import { ALL_PERMISSIONS, moduleOfPermission, type ModuleKey, type Permission } from "@/modules/registry";
-import type { Actor } from "@/modules/core/domain/types";
+import type { Actor, Branch } from "@/modules/core/domain/types";
+import { BranchService } from "@/modules/core/services/branch.service";
 import type { StaffWithPermissions } from "@/modules/auth/domain/types";
 import { TWO_FACTOR_ROLE_KEYS } from "@/modules/auth/domain/types";
 import { createControlRepositories } from "@/modules/platform/repositories/control.prisma.repository";
@@ -57,7 +58,12 @@ export interface ClinicContext {
   services: TenantContainer;
   supportGrant: SupportGrantRecord | null;
   meta: RequestMeta;
+  /** Branches this person may switch to (empty when multi-branch is off). */
+  branches: Branch[];
 }
+
+/** Cookie holding the branch chosen in the switcher; always re-checked against the allowed list. */
+export const BRANCH_COOKIE = "setu_branch";
 
 export type GuardFailureReason =
   | "NO_TENANT"
@@ -119,12 +125,18 @@ export const loadClinicContext = cache(async (): Promise<ContextResult> => {
   let permissions: Set<string>;
   let supportGrant: SupportGrantRecord | null = null;
   let branchId: string;
+  let allowedBranches: Branch[] = [];
 
   if (membership && membership.status === "ACTIVE") {
     staff = await services.repos.staff.findByUserId(user.id);
     if (!staff || !staff.active) return { ok: false, failure: { reason: "NOT_MEMBER" } };
     permissions = new Set(staff.permissions);
     branchId = staff.branchId;
+    if (tenant.modules.has("extensions")) {
+      // Multi-branch: the branch chosen in the switcher, only if this person may work there.
+      allowedBranches = await services.branches.allowedFor({ staffId: staff.id, homeBranchId: staff.branchId, permissions });
+      branchId = BranchService.pick((await cookies()).get(BRANCH_COOKIE)?.value, allowedBranches, staff.branchId);
+    }
     const needs2fa = user.platformRole !== null || membership.isOwner || staff.roles.some((r) => (TWO_FACTOR_ROLE_KEYS as readonly string[]).includes(r.key));
     if (needs2fa && !user.twoFactorEnabled) {
       return { ok: false, failure: { reason: "TWO_FACTOR_SETUP" } };
@@ -153,8 +165,9 @@ export const loadClinicContext = cache(async (): Promise<ContextResult> => {
     requestId: meta.requestId,
     isSupport: supportGrant !== null,
     roleKeys: staff?.roles.map((r) => r.key) ?? [],
+    branchScoped: tenant.modules.has("extensions") && supportGrant === null,
   };
-  return { ok: true, ctx: { tenant, user, staff, actor, permissions, services, supportGrant, meta } };
+  return { ok: true, ctx: { tenant, user, staff, actor, permissions, services, supportGrant, meta, branches: allowedBranches } };
 });
 
 export interface AccessRequirement {

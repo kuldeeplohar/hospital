@@ -13,7 +13,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const { t } = await getT();
   const sp = await searchParams;
   const dues = sp.view === "dues";
-  const page = await g.ctx.services.billing.listInvoices({ withDues: dues, businessDate: dues ? undefined : istDate(), cursor: sp.cursor, limit: 50 });
+  const page = await g.ctx.services.billing.listInvoices({ withDues: dues, businessDate: dues ? undefined : istDate(), cursor: sp.cursor, limit: 50, branchId: g.ctx.actor.branchId });
   return (
     <>
       <PageHeader

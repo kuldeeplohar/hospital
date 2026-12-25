@@ -5,7 +5,7 @@ import type { AdmissionRow, IpdRepository, MedOrderRow, SummaryRow, WardRow } fr
 
 type AdmRow = Prisma.AdmissionGetPayload<{ include: { stays: true } }>;
 const toAdm = (r: AdmRow): AdmissionRow => ({
-  id: r.id, number: r.number, patientId: r.patientId, encounterId: r.encounterId, admittingDoctorId: r.admittingDoctorId, reason: r.reason, status: r.status,
+  id: r.id, branchId: r.branchId, number: r.number, patientId: r.patientId, encounterId: r.encounterId, admittingDoctorId: r.admittingDoctorId, reason: r.reason, status: r.status,
   admittedAt: r.admittedAt, dischargedAt: r.dischargedAt, version: r.version,
   stays: r.stays.map((s) => ({ id: s.id, bedId: s.bedId, startAt: s.startAt, endAt: s.endAt, dailyChargePaise: s.dailyChargePaise })),
 });
@@ -14,8 +14,8 @@ const toOrder = (r: Prisma.MedicationOrderGetPayload<object>): MedOrderRow => ({
 export class PrismaIpdRepository implements IpdRepository {
   constructor(private readonly db: TenantDbOrTx) {}
 
-  async wards(): Promise<WardRow[]> {
-    const rows = await this.db.ward.findMany({ where: { active: true }, include: { beds: { where: { active: true }, orderBy: { code: "asc" } } }, orderBy: { name: "asc" } });
+  async wards(branchId?: string): Promise<WardRow[]> {
+    const rows = await this.db.ward.findMany({ where: { active: true, ...(branchId ? { branchId } : {}) }, include: { beds: { where: { active: true }, orderBy: { code: "asc" } } }, orderBy: { name: "asc" } });
     return rows.map((w) => ({ id: w.id, name: w.name, type: w.type, dailyChargePaise: w.dailyChargePaise, beds: w.beds.map((b) => ({ id: b.id, wardId: b.wardId, code: b.code, status: b.status, version: b.version })) }));
   }
   createWard(data: { branchId: string; name: string; type: string; dailyChargePaise: number }, actorId: string) {
@@ -31,7 +31,7 @@ export class PrismaIpdRepository implements IpdRepository {
   }
   async findBed(id: string) {
     const b = await this.db.bed.findUnique({ where: { id }, include: { ward: true } });
-    return b ? { id: b.id, wardId: b.wardId, code: b.code, status: b.status, version: b.version, dailyChargePaise: b.ward.dailyChargePaise } : null;
+    return b ? { id: b.id, wardId: b.wardId, code: b.code, status: b.status, version: b.version, dailyChargePaise: b.ward.dailyChargePaise, branchId: b.ward.branchId } : null;
   }
   async setBedStatus(id: string, from: string[], to: string) {
     const r = await this.db.bed.updateMany({ where: { id, status: { in: from } }, data: { status: to, version: { increment: 1 } } });
@@ -49,8 +49,8 @@ export class PrismaIpdRepository implements IpdRepository {
     const r = await this.db.admission.findUnique({ where: { id }, include: { stays: { orderBy: { startAt: "asc" } } } });
     return r ? toAdm(r) : null;
   }
-  async activeAdmissions() {
-    return (await this.db.admission.findMany({ where: { status: "ADMITTED" }, include: { stays: { orderBy: { startAt: "asc" } } }, orderBy: { admittedAt: "asc" } })).map(toAdm);
+  async activeAdmissions(branchId?: string) {
+    return (await this.db.admission.findMany({ where: { status: "ADMITTED", ...(branchId ? { branchId } : {}) }, include: { stays: { orderBy: { startAt: "asc" } } }, orderBy: { admittedAt: "asc" } })).map(toAdm);
   }
   async admissionsForPatient(patientIds: string[]) {
     return (await this.db.admission.findMany({ where: { patientId: { in: patientIds } }, include: { stays: true }, orderBy: { admittedAt: "desc" } })).map(toAdm);

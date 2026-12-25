@@ -27,7 +27,7 @@ export interface AppointmentRepository {
   expireHolds(now: Date, scope?: { doctorId: string; startAt: Date; endAt: Date }): Promise<number>;
   activeForDoctor(doctorId: string, from: Date, to: Date): Promise<{ id: string; startAt: Date; endAt: Date; status: AppointmentStatus; patientId: string | null; holdExpiresAt: Date | null }[]>;
   activeForPatientOnDay(patientId: string, doctorId: string, businessDate: string): Promise<Appointment[]>;
-  listDay(params: { businessDate: string; doctorId?: string; status?: AppointmentStatus }): Promise<AppointmentListItem[]>;
+  listDay(params: { businessDate: string; doctorId?: string; status?: AppointmentStatus; branchId?: string }): Promise<AppointmentListItem[]>;
   listForPatient(patientIds: string[], limit: number): Promise<AppointmentListItem[]>;
   overdueForNoShow(cutoff: Date): Promise<Appointment[]>;
   upcomingBetween(from: Date, to: Date, statuses: AppointmentStatus[]): Promise<AppointmentListItem[]>;

@@ -11,6 +11,8 @@ export const TEMPLATES = {
   prescription_ready: { variables: ["clinic", "link"], essential: true },
   report_ready: { variables: ["clinic", "link"], essential: true },
   review_request: { variables: ["clinic", "link"], essential: false },
+  login_code: { variables: ["clinic", "code"], essential: true },
+  video_link: { variables: ["clinic", "doctor", "dateTime", "link"], essential: true },
 } as const;
 
 export type TemplateKey = keyof typeof TEMPLATES;
@@ -24,6 +26,8 @@ const TEXT: Record<TemplateKey, { en: string; hi: string }> = {
   prescription_ready: { en: "{1}: Your prescription is ready: {2} (enter your date of birth to open)", hi: "{1}: आपका पर्चा तैयार है: {2} (खोलने के लिए जन्म तारीख डालें)" },
   report_ready: { en: "{1}: Your report is ready: {2} (enter your date of birth to open)", hi: "{1}: आपकी रिपोर्ट तैयार है: {2} (खोलने के लिए जन्म तारीख डालें)" },
   review_request: { en: "{1}: Thank you for visiting. Please share your feedback: {2}. Reply STOP to stop such messages.", hi: "{1}: आने के लिए धन्यवाद। अपनी राय दें: {2}। ऐसे संदेश बंद करने के लिए STOP लिखें।" },
+  login_code: { en: "{1}: Your patient app login code is {2}. It is valid for 5 minutes. Do not share it with anyone.", hi: "{1}: आपका पेशेंट ऐप लॉगिन कोड {2} है। यह 5 मिनट तक मान्य है। इसे किसी से साझा न करें।" },
+  video_link: { en: "{1}: Your video consultation with {2} is at {3}. Join here: {4}", hi: "{1}: {2} के साथ आपका वीडियो परामर्श {3} को है। यहाँ जुड़ें: {4}" },
 };
 
 export function renderTemplate(key: TemplateKey, language: "en" | "hi", variables: string[]): string {

@@ -1,3 +1,4 @@
+import { NotFoundError } from "@/shared/errors";
 export interface Actor {
   /** Staff id in the tenant DB, or a system actor such as "system:worker". */
   id: string;
@@ -11,7 +12,16 @@ export interface Actor {
   isSupport?: boolean;
   /** Role keys of the staff member (e.g. "doctor"); some rules need a role, not just a permission. */
   roleKeys?: string[];
+  /** Multi-branch on: records of other branches are refused. */
+  branchScoped?: boolean;
 }
+
+/** Refuses a record that belongs to another branch (as "not found", so ids of other branches reveal nothing). */
+export function sameBranchOrNotFound(actor: Pick<Actor, "branchId" | "branchScoped">, recordBranchId: string, entity: string): void {
+  if (actor.branchScoped && recordBranchId !== actor.branchId) throw new BranchMismatchError(entity);
+}
+
+export class BranchMismatchError extends NotFoundError {}
 
 export function systemActor(name: string, branchId: string, requestId = `sys-${Date.now()}`): Actor {
   return { id: `system:${name}`, userId: null, name: `System (${name})`, branchId, permissions: new Set(["*"]), ip: null, requestId };

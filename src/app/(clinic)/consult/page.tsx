@@ -11,7 +11,7 @@ export default async function ConsultHome() {
   const { ctx } = g;
   const { t } = await getT();
   const doctor = ctx.staff ? await ctx.services.schedule.doctorForStaff(ctx.staff.id) : null;
-  const queue = await ctx.services.opd.queue({ doctorId: doctor?.id });
+  const queue = await ctx.services.opd.queue({ doctorId: doctor?.id, branchId: ctx.actor.branchId });
   return (
     <>
       <AutoRefresh seconds={15} />

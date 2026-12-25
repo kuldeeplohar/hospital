@@ -78,9 +78,9 @@ export class PrismaAppointmentRepository implements AppointmentRepository {
     });
     return rows.map(toAppt);
   }
-  async listDay({ businessDate, doctorId, status }: { businessDate: string; doctorId?: string; status?: AppointmentStatus }) {
+  async listDay({ businessDate, doctorId, status, branchId }: { businessDate: string; doctorId?: string; status?: AppointmentStatus; branchId?: string }) {
     const rows = await this.db.appointment.findMany({
-      where: { businessDate: dateToDb(businessDate), ...(doctorId ? { doctorId } : {}), ...(status ? { status } : { status: { notIn: ["HELD", "EXPIRED"] } }) },
+      where: { businessDate: dateToDb(businessDate), ...(branchId ? { branchId } : {}), ...(doctorId ? { doctorId } : {}), ...(status ? { status } : { status: { notIn: ["HELD", "EXPIRED"] } }) },
       include: listInclude,
       orderBy: [{ startAt: "asc" }],
       take: 500,

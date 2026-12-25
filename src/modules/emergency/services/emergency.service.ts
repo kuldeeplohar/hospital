@@ -1,4 +1,4 @@
-import type { Actor } from "@/modules/core/domain/types";
+import { sameBranchOrNotFound, type Actor } from "@/modules/core/domain/types";
 import type { CoreRepositories } from "@/modules/core/repositories/core.repository";
 import type { SettingsService } from "@/modules/core/services/settings.service";
 import type { IpdService } from "@/modules/ipd/services/ipd.service";
@@ -32,8 +32,8 @@ export class EmergencyService {
     private readonly settings: SettingsService,
   ) {}
 
-  async board(): Promise<ErCaseRow[]> {
-    return sortBoard(await this.repos.emergency.openCases());
+  async board(branchId?: string): Promise<ErCaseRow[]> {
+    return sortBoard(await this.repos.emergency.openCases(branchId));
   }
   closedSince(since: Date) {
     return this.repos.emergency.closedSince(since);
@@ -75,6 +75,7 @@ export class EmergencyService {
 
   async triage(actor: Actor, input: { caseId: string; version: number; level: TriageLevel }) {
     const c = await this.get(input.caseId);
+    sameBranchOrNotFound(actor, c.branchId, "emergencyCase");
     if (c.status === "CLOSED") throw new BlockedError("ER_CLOSED", "v.er.closed");
     return this.uow.run(async (r) => {
       const updated = await r.emergency.updateCase(c.id, input.version, { triageLevel: input.level, triagedAt: new Date(), triagedBy: actor.id });
@@ -85,6 +86,7 @@ export class EmergencyService {
 
   async startTreatment(actor: Actor, input: { caseId: string; version: number }) {
     const c = await this.get(input.caseId);
+    sameBranchOrNotFound(actor, c.branchId, "emergencyCase");
     if (c.status !== "WAITING") throw new BlockedError("ER_NOT_WAITING", "v.er.notWaiting");
     return this.uow.run(async (r) => {
       const updated = await r.emergency.updateCase(c.id, input.version, { status: "IN_TREATMENT" });
@@ -96,6 +98,7 @@ export class EmergencyService {
   /** Close with an outcome. ADMITTED also admits the patient to the chosen bed (IPD rules apply). */
   async close(actor: Actor, input: { caseId: string; version: number; outcome: ErOutcome; note?: string; bedId?: string; idempotencyKey: string }) {
     const c = await this.get(input.caseId);
+    sameBranchOrNotFound(actor, c.branchId, "emergencyCase");
     if (c.status === "CLOSED") throw new BlockedError("ER_CLOSED", "v.er.closed");
     let admissionId: string | null = null;
     if (input.outcome === "ADMITTED") {

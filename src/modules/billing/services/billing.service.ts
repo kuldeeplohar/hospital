@@ -1,4 +1,4 @@
-import type { Actor } from "@/modules/core/domain/types";
+import { sameBranchOrNotFound, type Actor } from "@/modules/core/domain/types";
 import type { CoreRepositories } from "@/modules/core/repositories/core.repository";
 import type { SettingsService } from "@/modules/core/services/settings.service";
 import type { Encounter } from "@/modules/opd/domain/types";
@@ -221,6 +221,7 @@ export class BillingService {
     return this.uow.run(async (r) => {
       const inv = await r.billing.lockInvoice(input.invoiceId);
       if (!inv) throw new NotFoundError("invoice");
+      sameBranchOrNotFound(actor, inv.branchId, "invoice");
       if (inv.status !== "DRAFT") throw new BlockedError("INVOICE_FINAL", "errors.immutable");
       if (!inv.encounterId) throw new BlockedError("NO_ENCOUNTER", "v.billing.noEncounter");
       const item = await r.billing.findServiceItem(input.serviceItemId);
@@ -240,6 +241,7 @@ export class BillingService {
     return this.uow.run(async (r) => {
       const inv = await r.billing.lockInvoice(input.invoiceId);
       if (!inv) throw new NotFoundError("invoice");
+      sameBranchOrNotFound(actor, inv.branchId, "invoice");
       if (inv.status !== "DRAFT") throw new BlockedError("INVOICE_FINAL", "errors.immutable");
       const charge = await r.billing.findCharge(input.chargeId);
       if (!charge || charge.invoiceId !== inv.id) throw new NotFoundError("charge");
@@ -278,6 +280,7 @@ export class BillingService {
   async finalize(actor: Actor, input: { invoiceId: string; version: number; acknowledgedWarnings: AcknowledgedWarning[] }) {
     const inv = await this.repos.billing.findInvoice(input.invoiceId);
     if (!inv) throw new NotFoundError("invoice");
+    sameBranchOrNotFound(actor, inv.branchId, "invoice");
     if (inv.status !== "DRAFT") throw new BlockedError("INVOICE_FINAL", "errors.immutable");
     if (inv.lines.length === 0) throw new BlockedError("EMPTY_BILL", "v.billing.empty");
     const olderDues = await this.patientDuesVia(this.repos.billing, null, [inv.patientId], inv.id);
@@ -329,6 +332,7 @@ export class BillingService {
       if (input.invoiceId) {
         const inv = await r.billing.lockInvoice(input.invoiceId);
         if (!inv || inv.patientId !== input.patientId) throw new NotFoundError("invoice");
+        sameBranchOrNotFound(actor, inv.branchId, "invoice");
         if (inv.status !== "FINAL") throw new BlockedError("INVOICE_NOT_FINAL", "v.billing.notFinal");
         // The patient pays only the patient part; the insurer part waits for the claim.
         const due = Math.max(0, dueOf(inv) - ((await this.insurerOutstanding(r, [inv.id])).get(inv.id) ?? 0));
@@ -376,6 +380,7 @@ export class BillingService {
       if (input.invoiceId) {
         const inv = await r.billing.lockInvoice(input.invoiceId);
         if (!inv || inv.patientId !== input.patientId) throw new NotFoundError("invoice");
+        sameBranchOrNotFound(actor, inv.branchId, "invoice");
         // Insurer money is not refunded to the patient.
         const refundable = inv.paidPaise - inv.refundedPaise - (await r.billing.insurerPaid(inv.id));
         if (input.amount > refundable) throw new BlockedError("REFUND_ABOVE_PAID", "v.billing.refundAbovePaid", "amount", { paid: formatPaise(Math.max(0, refundable)) });
@@ -403,6 +408,7 @@ export class BillingService {
     {
       const inv = await r.billing.lockInvoice(input.invoiceId);
       if (!inv) throw new NotFoundError("invoice");
+      sameBranchOrNotFound(actor, inv.branchId, "invoice");
       if (inv.status !== "FINAL") throw new BlockedError("INVOICE_NOT_FINAL", "v.billing.notFinal");
       if (input.amount > inv.totalPaise - inv.creditedPaise) throw new BlockedError("CREDIT_ABOVE_TOTAL", "v.billing.creditAboveTotal", "amount");
       const fy = financialYear(istDate());
@@ -444,7 +450,7 @@ export class BillingService {
     return this.patientDuesVia(this.repos.billing, null, patientIds);
   }
 
-  listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: IsoDate; cursor?: string; limit: number }) {
+  listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: IsoDate; cursor?: string; limit: number; branchId?: string }) {
     return this.repos.billing.listInvoices(params);
   }
 

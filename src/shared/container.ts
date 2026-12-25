@@ -69,6 +69,15 @@ import { InsuranceService } from "@/modules/insurance/services/insurance.service
 import { PrismaStoreRepository } from "@/modules/store/repositories/store.prisma.repository";
 import type { StoreRepository } from "@/modules/store/repositories/store.repository";
 import { StoreService } from "@/modules/store/services/store.service";
+import { PrismaPatientAppRepository } from "@/modules/patient-app/repositories/patient-app.prisma.repository";
+import type { PatientAppRepository } from "@/modules/patient-app/repositories/patient-app.repository";
+import { PatientAppService } from "@/modules/patient-app/services/patient-app.service";
+import { PrismaVideoRepository, type VideoRepository } from "@/modules/video/repositories/video.repository";
+import { VideoService } from "@/modules/video/services/video.service";
+import { BranchService } from "@/modules/core/services/branch.service";
+import type { VideoProvider } from "@/integrations/video/provider";
+import { JitsiVideoProvider, MockVideoProvider } from "@/integrations/video/providers";
+import { NotConfiguredAbdmGateway, type AbdmGateway } from "@/integrations/abdm/gateway";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -92,6 +101,8 @@ export interface TenantRepositories extends CoreRepositories {
   ot: OtRepository;
   insurance: InsuranceRepository;
   store: StoreRepository;
+  patientApp: PatientAppRepository;
+  video: VideoRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -116,12 +127,27 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     ot: new PrismaOtRepository(db),
     insurance: new PrismaInsuranceRepository(db),
     store: new PrismaStoreRepository(db),
+    patientApp: new PrismaPatientAppRepository(db),
+    video: new PrismaVideoRepository(db),
   };
 }
 
 export interface ContainerPorts {
   staffIdentity?: StaffIdentityPort;
   docLinks?: DocLinkPort;
+  /** Key for hashing patient-app login codes (defaults to AUTH_SECRET). */
+  patientAppSecret?: string;
+  /** Video provider; defaults from VIDEO_PROVIDER. null turns video off. */
+  videoProvider?: VideoProvider | null;
+  /** ABDM gateway; only the not-configured adapter exists until official sandbox access is set up. */
+  abdm?: AbdmGateway;
+}
+
+function videoFromEnv(): VideoProvider | null {
+  const kind = process.env.VIDEO_PROVIDER ?? "";
+  if (kind === "mock") return new MockVideoProvider(process.env.APP_URL ?? "http://localhost:3000");
+  if (kind === "jitsi") return new JitsiVideoProvider(process.env.VIDEO_JITSI_BASE_URL ?? "");
+  return null;
 }
 
 const missingPort = (name: string) => () => {
@@ -191,6 +217,10 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     emergency: new EmergencyService(repos, uow as never, opd, patients, ipd, settings),
     insurance,
     store: new StoreService(repos, uow as never, billing, opd, patients),
+    branches: new BranchService(repos, uow as never),
+    abdm: ports.abdm ?? new NotConfiguredAbdmGateway(),
+    patientApp: new PatientAppService(repos, uow as never, messaging, settings, { secret: ports.patientAppSecret ?? process.env.AUTH_SECRET ?? "" }),
+    video: new VideoService(repos, uow as never, ports.videoProvider !== undefined ? ports.videoProvider : videoFromEnv(), messaging, schedule, settings),
     ot: new OtService(repos, uow as never, billing, opd, patients, schedule, settings),
   };
 }

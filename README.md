@@ -83,3 +83,42 @@ Demo accounts per clinic: `owner@`, `admin@`, `doctor@`, `reception@`, `nurse@`,
 - The client is found from the hostname on the server and membership is checked on every request (`src/shared/auth/context.ts`).
 
 See `docs/` for operations, security and the per-phase reports.
+
+## Modules by phase
+
+| Phase | What | Main screens |
+|---|---|---|
+| 1–2 | Foundation, sign-in, roles, clients, super admin | `/login`, `/settings/*`, `admin.<host>` |
+| 3–4 | Patients, schedule, appointments, OPD, prescriptions | `/patients`, `/appointments`, `/reception`, `/opd`, `/consult` |
+| 5–6 | Billing, cash closing, WhatsApp, website, reports | `/billing`, `/whatsapp`, `/site`, `/reports` |
+| 7 | Pharmacy, laboratory, radiology | `/pharmacy`, `/lab`, `/radiology` |
+| 8 | Staff/HR, accounts, leads | `/hr`, `/accounts`, `/leads` |
+| 9 | IPD, beds, nursing, discharge | `/ipd`, `/ipd/<id>`, `/nursing` |
+| 10 | Emergency, ICU chart, MLC, operation theatre | `/emergency`, `/ot` |
+| 11 | Insurance/TPA, blood bank, ambulance, diet, equipment | `/insurance`, `/store` |
+| 12 | Branches, patient app, video interface, ABDM status | `/settings/branches`, `/app`, `/settings/abdm` |
+
+Hospital workflow assumptions that a doctor, nurse and billing manager must confirm are in `docs/hospital-workflow-questions.md`.
+
+## Patient app
+
+`https://<clinic host>/app` — patients sign in with a 6-digit code sent on WhatsApp to the number registered at the clinic, see family members on that number, upcoming appointments, signed prescriptions, approved lab reports and final bills (with the insurer's share shown apart). It can be installed to the home screen; the service worker keeps only an offline page. Codes need the WhatsApp outbox worker (`npm run worker`) and a configured WhatsApp provider; in development the mock provider shows messages on `/whatsapp/test-phone`.
+
+## Optional settings
+
+| Variable | Meaning |
+|---|---|
+| `VIDEO_PROVIDER` | empty = video off; `mock` = local test room page; `jitsi` = self-hosted Jitsi Meet at `VIDEO_JITSI_BASE_URL` (https). Video needs the opt-in "extensions" module. |
+| `VIDEO_JITSI_BASE_URL` | e.g. `https://meet.your-hospital.in` (use your own server for patient privacy) |
+
+Multi-branch, video and ABDM belong to the opt-in **extensions** module (switch it on per client in super admin). ABDM is shown as **not connected**; it needs official sandbox credentials and documentation and must not be described as ready before ABDM's approval.
+
+## Load test
+
+```powershell
+npm run build
+$env:S3_BUCKET="unused-local-benchmark"; npx next start -p 3100
+npm run load-test -- --base http://demo-small.localhost:3100 --seconds 20 --concurrency 20
+```
+
+It reads public pages and the health check only. Write concurrency (one slot, bed, batch, payment, claim, ambulance) is proved by the integration tests.

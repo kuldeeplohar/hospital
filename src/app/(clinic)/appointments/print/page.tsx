@@ -11,7 +11,7 @@ export default async function PrintDayList({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const date = sp.date && isIsoDate(sp.date) ? sp.date : istDate();
   const doctorId = sp.doctorId && /^[0-9a-f-]{36}$/i.test(sp.doctorId) ? sp.doctorId : undefined;
-  const list = (await g.ctx.services.appointments.listDay({ businessDate: date, doctorId })).filter((a) => !["CANCELLED", "EXPIRED"].includes(a.status));
+  const list = (await g.ctx.services.appointments.listDay({ businessDate: date, doctorId, branchId: g.ctx.actor.branchId })).filter((a) => !["CANCELLED", "EXPIRED"].includes(a.status));
   const byDoctor = new Map<string, typeof list>();
   for (const a of list) byDoctor.set(a.doctorName, [...(byDoctor.get(a.doctorName) ?? []), a]);
   return (

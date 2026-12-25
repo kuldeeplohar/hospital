@@ -12,6 +12,7 @@ import { IdleLock } from "@/shared/ui/idle-lock";
 import { LanguageSwitch } from "@/shared/ui/language-switch";
 import { OfflineBanner } from "@/shared/ui/offline-banner";
 import { signOutAction } from "../(auth)/actions";
+import { BranchSwitcher } from "./settings/branches/branch-client";
 
 export default async function ClinicLayout({ children }: { children: ReactNode }) {
   const loaded = await loadClinicContext();
@@ -36,6 +37,7 @@ export default async function ClinicLayout({ children }: { children: ReactNode }
           <span className="truncate font-semibold">{ctx.tenant.client.name}</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
+          {ctx.branches.length > 1 ? <BranchSwitcher branches={ctx.branches.map((b) => ({ id: b.id, name: b.name }))} current={ctx.actor.branchId} /> : null}
           <div className="hidden sm:block"><LanguageSwitch /></div>
           <Link href="/account" className="hidden max-w-40 truncate text-sm text-muted-foreground hover:underline md:block">{ctx.actor.name}</Link>
           <form action={signOutAction}>

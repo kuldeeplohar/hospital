@@ -177,8 +177,11 @@ const defs = [
   {
     key: "extensions", number: 23, nameKey: "modules.extensions", dependsOn: ["auth"], optIn: true,
     permissions: ["branch.manage", "video.consult", "abdm.manage"],
-    menu: [{ href: "/settings/branches", labelKey: "menu.branches", icon: "Building2", permission: "branch.manage" }],
-    routes: ["/settings/branches", "/video"], jobs: [],
+    menu: [
+      { href: "/settings/branches", labelKey: "menu.branches", icon: "Building2", permission: "branch.manage" },
+      { href: "/settings/abdm", labelKey: "menu.abdm", icon: "BadgeCheck", permission: "abdm.manage" },
+    ],
+    routes: ["/settings/branches", "/settings/abdm", "/video"], jobs: [],
   },
   {
     key: "platform", number: 24, nameKey: "modules.platform", dependsOn: [], alwaysOn: true,

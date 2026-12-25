@@ -115,8 +115,8 @@ export class OpdService {
     });
   }
 
-  async queue(params: { businessDate?: IsoDate; doctorId?: string; includeDone?: boolean } = {}) {
-    return sortQueue(await this.repos.opd.queue({ businessDate: params.businessDate ?? istDate(), doctorId: params.doctorId, includeDone: params.includeDone }));
+  async queue(params: { businessDate?: IsoDate; doctorId?: string; includeDone?: boolean; branchId?: string } = {}) {
+    return sortQueue(await this.repos.opd.queue({ businessDate: params.businessDate ?? istDate(), doctorId: params.doctorId, includeDone: params.includeDone, branchId: params.branchId }));
   }
 
   /** TV display: token, room and doctor only. Never the patient's full name or illness. */

@@ -62,9 +62,9 @@ export class PrismaOpdRepository implements OpdRepository {
     if (res.count === 0) throw new StaleVersionError();
     return toToken(await this.db.queueToken.findUniqueOrThrow({ where: { id } }));
   }
-  async queue({ businessDate, doctorId, includeDone }: { businessDate: string; doctorId?: string; includeDone?: boolean }): Promise<QueueRow[]> {
+  async queue({ businessDate, doctorId, includeDone, branchId }: { businessDate: string; doctorId?: string; includeDone?: boolean; branchId?: string }): Promise<QueueRow[]> {
     const rows = await this.db.queueToken.findMany({
-      where: { businessDate: dateToDb(businessDate), ...(doctorId ? { doctorId } : {}), ...(includeDone ? {} : { status: { in: ["WAITING", "CALLED", "IN_CONSULTATION", "SKIPPED"] } }) },
+      where: { businessDate: dateToDb(businessDate), ...(branchId ? { branchId } : {}), ...(doctorId ? { doctorId } : {}), ...(includeDone ? {} : { status: { in: ["WAITING", "CALLED", "IN_CONSULTATION", "SKIPPED"] } }) },
       orderBy: { number: "asc" },
       take: 500,
     });

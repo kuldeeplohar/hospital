@@ -52,6 +52,9 @@ const schema = z.object({
   TENANT_POOL_CONNECTIONS: z.coerce.number().int().min(1).max(50).default(5),
   TENANT_POOL_IDLE_MS: z.coerce.number().int().min(10_000).default(300_000),
   LOCAL_STORAGE_DIR: z.string().optional().default("storage-local"),
+  // Video consultation: "" (off), "mock" (local test page) or "jitsi" (self-hosted Jitsi at VIDEO_JITSI_BASE_URL).
+  VIDEO_PROVIDER: z.enum(["", "mock", "jitsi"]).optional().default(""),
+  VIDEO_JITSI_BASE_URL: z.string().optional().default(""),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
 });
 

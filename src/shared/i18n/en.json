@@ -145,7 +145,8 @@
     "account": "My account",
     "clients": "Clients",
     "platformAudit": "Platform audit",
-    "platformStaff": "Platform staff"
+    "platformStaff": "Platform staff",
+    "abdm": "ABHA / ABDM"
   },
   "modules": {
     "auth": "Login and roles",
@@ -532,6 +533,18 @@
       "serviceBeforeLast": "Service date cannot be before the last service.",
       "tripClosed": "This trip is already closed.",
       "unitExists": "This unit number already exists."
+    },
+    "app": {
+      "codeFormat": "Enter the 6-digit code.",
+      "codeInvalid": "This code is wrong or has expired. Ask for a new code.",
+      "tooManyCodes": "Too many codes asked. Try again after 15 minutes."
+    },
+    "branch": {
+      "exists": "A branch with this code already exists."
+    },
+    "video": {
+      "notConfigured": "Video consultation is not set up for this clinic.",
+      "notActive": "Video can be started only for a booked appointment."
     }
   },
   "errors": {
@@ -1503,5 +1516,52 @@
       "OVERDUE": "Service overdue",
       "OUT_OF_ORDER": "Out of order"
     }
+  },
+  "app": {
+    "title": "My health records",
+    "loginHint": "Enter the mobile number you gave at the clinic. We will send a 6-digit code on WhatsApp.",
+    "sendCode": "Send code",
+    "codeSent": "If this number is registered with the clinic, a code has been sent on WhatsApp.",
+    "code": "6-digit code",
+    "signIn": "Open my records",
+    "family": "Family members",
+    "upcoming": "Upcoming appointments",
+    "prescriptions": "Prescriptions",
+    "reports": "Lab reports",
+    "bills": "Bills",
+    "paid": "Paid",
+    "book": "Book appointment",
+    "noRecords": "No patient record is linked to this number yet.",
+    "privacy": "Records open only on this device after sign-in. Sign out on shared phones.",
+    "offlineTitle": "You are offline",
+    "offline": "Connect to the internet to see your records. Nothing is stored on this phone."
+  },
+  "branch": {
+    "current": "Working branch",
+    "code": "Branch code",
+    "name": "Branch name",
+    "address": "Address",
+    "stateCode": "State code",
+    "add": "Add branch",
+    "list": "Branches",
+    "default": "Main",
+    "home": "home",
+    "staffAccess": "Who can work in which branch",
+    "hint": "Patients are shared by all branches. Queues, bills, beds and emergency boards belong to the branch where they were created."
+  },
+  "video": {
+    "start": "Video consult",
+    "join": "Join video",
+    "mockTitle": "Test video room",
+    "mockBody": "This is the local test room. No call is made. Set up a video provider to hold real consultations."
+  },
+  "abdm": {
+    "title": "ABHA / ABDM",
+    "notConnected": "Not connected",
+    "sandbox": "Sandbox only",
+    "body": "ABHA numbers can be recorded on the patient page (format check only; this does not verify the number). Linking with ABDM needs the official ABDM sandbox, credentials issued to this facility and completion of the official approval process. Until then this feature is not ready for use.",
+    "step1": "Register the facility for the ABDM sandbox and get its credentials.",
+    "step2": "Share the official sandbox API documentation with your software team; the adapter is built against it.",
+    "step3": "Complete ABDM's approval process before using it with patients."
   }
 }

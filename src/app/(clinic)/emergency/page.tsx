@@ -13,7 +13,7 @@ export default async function EmergencyPage() {
   if (!g.ok) return g.element;
   const { ctx } = g;
   const { t, locale } = await getT();
-  const [board, closed] = await Promise.all([ctx.services.emergency.board(), ctx.services.emergency.closedSince(istToUtc(istDate(), 0))]);
+  const [board, closed] = await Promise.all([ctx.services.emergency.board(ctx.actor.branchId), ctx.services.emergency.closedSince(istToUtc(istDate(), 0))]);
   const patients = await ctx.services.repos.patients.findManyByIds([...board, ...closed].map((c) => c.patientId));
   const name = (id: string) => patients.find((p) => p.id === id);
   const canRegister = ctx.permissions.has("emergency.triage") && ctx.tenant.access.mode !== "READ_ONLY";

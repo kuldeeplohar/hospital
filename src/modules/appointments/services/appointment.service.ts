@@ -181,7 +181,7 @@ export class AppointmentService {
     return this.repos.appointments.findById(id);
   }
 
-  listDay(params: { businessDate: IsoDate; doctorId?: string; status?: AppointmentStatus }) {
+  listDay(params: { businessDate: IsoDate; doctorId?: string; status?: AppointmentStatus; branchId?: string }) {
     return this.repos.appointments.listDay(params);
   }
 

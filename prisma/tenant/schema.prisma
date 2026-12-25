@@ -1858,3 +1858,51 @@ model EquipmentServiceLog {
   @@index([equipmentId, servicedOn])
 }
 
+
+// ---------- Phase 12: patient app, branches, video ----------
+
+model PatientLoginCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  phone      String
+  codeHash   String
+  expiresAt  DateTime  @db.Timestamptz(3)
+  attempts   Int       @default(0)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model PatientAppSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  tokenHash  String    @unique
+  phone      String
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  lastSeenAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  @@index([phone])
+}
+
+model StaffBranch {
+  staffId   String   @db.Uuid
+  branchId  String   @db.Uuid
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@id([staffId, branchId])
+  @@index([branchId])
+}
+
+model VideoRoom {
+  id            String    @id @default(uuid()) @db.Uuid
+  appointmentId String    @unique @db.Uuid
+  provider      String
+  roomName      String    @unique
+  doctorUrl     String
+  patientUrl    String
+  expiresAt     DateTime  @db.Timestamptz(3)
+  createdBy     String
+  createdAt     DateTime  @default(now())
+}
