@@ -41,6 +41,10 @@ import { ReportService } from "@/modules/reports/services/report.service";
 import { PrismaPharmacyRepository } from "@/modules/pharmacy/repositories/pharmacy.prisma.repository";
 import type { PharmacyRepository } from "@/modules/pharmacy/repositories/pharmacy.repository";
 import { PharmacyService } from "@/modules/pharmacy/services/pharmacy.service";
+import { PrismaLabRepository } from "@/modules/lab/repositories/lab.prisma.repository";
+import type { LabRepository } from "@/modules/lab/repositories/lab.repository";
+import { LabService } from "@/modules/lab/services/lab.service";
+import { RadiologyService } from "@/modules/lab/services/radiology.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -55,6 +59,7 @@ export interface TenantRepositories extends CoreRepositories {
   billing: BillingRepository;
   whatsapp: WhatsAppRepository;
   pharmacy: PharmacyRepository;
+  lab: LabRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -70,6 +75,7 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     billing: new PrismaBillingRepository(db),
     whatsapp: new PrismaWhatsAppRepository(db),
     pharmacy: new PrismaPharmacyRepository(db),
+    lab: new PrismaLabRepository(db),
   };
 }
 
@@ -109,6 +115,10 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
   appointments.connectNotifier(notifiers.appointment);
   prescriptions.connectNotifier(notifiers.prescription);
   billing.connectNotifier(notifiers.billing);
+  const lab = new LabService(repos, uow as never, billing, opd, patients);
+  const radiology = new RadiologyService(repos, uow as never, billing, opd);
+  lab.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
+  radiology.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
   return {
     repos,
     uow,
@@ -129,6 +139,8 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     docLinks: new DocLinkService(repos.whatsapp, patients),
     reports: new ReportService(new PrismaReportRepository(db)),
     pharmacy: new PharmacyService(repos, uow as never, billing, opd, prescriptions, patients),
+    lab,
+    radiology,
   };
 }
 

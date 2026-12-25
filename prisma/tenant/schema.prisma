@@ -1075,3 +1075,150 @@ model SaleLine {
 
   @@index([saleId])
 }
+
+// =====================================================================
+// Laboratory and radiology (Phase 7)
+// =====================================================================
+
+model LabTest {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique
+  name       String
+  sampleType String
+  valueType  String
+  unit       String?
+  options    String[]
+  pricePaise Int      @default(0)
+  active     Boolean  @default(true)
+  createdBy  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  version    Int      @default(0)
+  ranges     LabReferenceRange[]
+}
+
+/// Entered and approved by the laboratory. Only approved, active ranges are used.
+model LabReferenceRange {
+  id           String    @id @default(uuid()) @db.Uuid
+  testId       String    @db.Uuid
+  gender       String?
+  minAgeYears  Int       @default(0)
+  maxAgeYears  Int       @default(120)
+  low          Decimal?  @db.Decimal(12, 3)
+  high         Decimal?  @db.Decimal(12, 3)
+  criticalLow  Decimal?  @db.Decimal(12, 3)
+  criticalHigh Decimal?  @db.Decimal(12, 3)
+  approvedBy   String?
+  approvedAt   DateTime?
+  active       Boolean   @default(true)
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  test         LabTest   @relation(fields: [testId], references: [id])
+
+  @@index([testId])
+}
+
+model LabOrder {
+  id             String    @id @default(uuid()) @db.Uuid
+  branchId       String    @db.Uuid
+  number         String    @unique
+  patientId      String    @db.Uuid
+  encounterId    String    @db.Uuid
+  prescriptionId String?   @db.Uuid
+  status         String    @default("ORDERED")
+  approvedBy     String?
+  approvedAt     DateTime?
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  version        Int       @default(0)
+  tests          LabOrderTest[]
+
+  @@index([patientId])
+  @@index([status, createdAt])
+}
+
+model LabOrderTest {
+  id        String     @id @default(uuid()) @db.Uuid
+  orderId   String     @db.Uuid
+  testId    String     @db.Uuid
+  sampleId  String?    @db.Uuid
+  order     LabOrder   @relation(fields: [orderId], references: [id])
+  result    LabResult?
+
+  @@index([orderId])
+}
+
+model LabSample {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String   @db.Uuid
+  barcode     String   @unique
+  sampleType  String
+  collectedAt DateTime
+  collectedBy String
+  createdAt   DateTime @default(now())
+}
+
+model LabResult {
+  id            String       @id @default(uuid()) @db.Uuid
+  orderTestId   String       @unique @db.Uuid
+  valueNumber   Decimal?     @db.Decimal(12, 3)
+  valueText     String?
+  flag          String       @default("NORMAL")
+  warningReason String?
+  enteredBy     String
+  enteredAt     DateTime
+  criticalAckBy String?
+  criticalAckAt DateTime?
+  updatedAt     DateTime     @updatedAt
+  version       Int          @default(0)
+  orderTest     LabOrderTest @relation(fields: [orderTestId], references: [id])
+}
+
+/// Every hand-over of a report to a patient (link, print, WhatsApp). The database refuses unapproved reports.
+model ReportDelivery {
+  id        String   @id @default(uuid()) @db.Uuid
+  kind      String
+  orderId   String   @db.Uuid
+  channel   String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model RadiologyOrder {
+  id          String    @id @default(uuid()) @db.Uuid
+  branchId    String    @db.Uuid
+  number      String    @unique
+  patientId   String    @db.Uuid
+  encounterId String    @db.Uuid
+  modality    String
+  studyName   String
+  pricePaise  Int       @default(0)
+  status      String    @default("ORDERED")
+  reportText  String?
+  reportedBy  String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  version     Int       @default(0)
+  files       RadiologyFile[]
+
+  @@index([patientId])
+}
+
+model RadiologyFile {
+  id        String         @id @default(uuid()) @db.Uuid
+  orderId   String         @db.Uuid
+  fileKey   String
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  createdBy String
+  createdAt DateTime       @default(now())
+  order     RadiologyOrder @relation(fields: [orderId], references: [id])
+}

@@ -1,4 +1,4 @@
-import { certificateHtml, invoiceHtml, prescriptionHtml, receiptHtml, type ClinicHeader, type PatientHeader } from "@/integrations/pdf/documents";
+import { certificateHtml, invoiceHtml, labReportHtml, prescriptionHtml, radiologyReportHtml, receiptHtml, type ClinicHeader, type PatientHeader } from "@/integrations/pdf/documents";
 import { renderPdf, type PaperSize } from "@/integrations/pdf/renderer";
 import { failureToError } from "@/shared/action";
 import { checkAccess, loadClinicContext, type ClinicContext } from "@/shared/auth/context";
@@ -30,7 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   const size: PaperSize = sizeParam === "A5" ? "A5" : sizeParam === "THERMAL_80" ? "THERMAL_80" : "A4";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
   if (!(await rateLimit(`pdf:${ctx.actor.id}`, 60, 60))) return new Response("Too many requests", { status: 429 });
-  const need = kind === "prescription" || kind === "certificate" ? "prescription.view" : "invoice.view";
+  const need = kind === "prescription" || kind === "certificate" ? "prescription.view" : kind === "lab" ? "lab.view" : kind === "radiology" ? "radiology.view" : "invoice.view";
   const failure = checkAccess(ctx, { permission: need, write: false });
   if (failure) {
     const { status, body } = toErrorBody(failureToError(failure), ctx.meta.requestId);
@@ -64,6 +64,18 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
       const inv = p.invoiceId ? (await ctx.services.billing.get(p.invoiceId)).invoice : null;
       html = receiptHtml(p, clinic, patient, inv?.number ?? null);
       name = `${p.receiptNumber}.pdf`;
+    } else if (kind === "lab") {
+      const order = await ctx.services.lab.get(id);
+      const { clinic, patient } = await headers(ctx, order.patientId);
+      html = labReportHtml(order, clinic, patient);
+      name = `${order.number}.pdf`;
+      if (order.status === "APPROVED") await ctx.services.repos.lab.recordDelivery("LAB", id, "PRINT", ctx.actor.id);
+    } else if (kind === "radiology") {
+      const o = await ctx.services.radiology.get(id);
+      const { clinic, patient } = await headers(ctx, o.patientId);
+      html = radiologyReportHtml(o, clinic, patient);
+      name = `${o.number}.pdf`;
+      if (o.status === "APPROVED") await ctx.services.repos.lab.recordDelivery("RADIOLOGY", id, "PRINT", ctx.actor.id);
     } else {
       return new Response("Not found", { status: 404 });
     }

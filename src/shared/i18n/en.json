@@ -442,6 +442,19 @@
       "rxRequired": "{item} needs a prescription",
       "rxInvalid": "Choose a signed prescription of this patient",
       "returnAboveSold": "Cannot return more than was sold"
+    },
+    "lab": {
+      "optionsNeeded": "Give at least 2 options",
+      "criticalOutside": "Critical limit must be outside the normal range",
+      "noTests": "Choose at least one test",
+      "unknownTest": "Unknown or inactive test",
+      "noSample": "Collect the sample before entering the result",
+      "wrongType": "This result has the wrong type of value",
+      "notAuthorised": "Only authorised staff can approve",
+      "resultsMissing": "Enter all results first",
+      "criticalNotAcked": "Acknowledge the critical values first",
+      "notApproved": "The report is not approved yet",
+      "notCritical": "This result is not critical"
     }
   },
   "errors": {
@@ -687,6 +700,11 @@
     },
     "pharmacy": {
       "expiresSoon": "{item}: the batch expires within {days} days."
+    },
+    "lab": {
+      "outOfRange": "{test} = {value} is outside the reference range.",
+      "critical": "CRITICAL: {test} = {value}. Inform the doctor now.",
+      "bigChange": "{test} changed a lot: {previous} → {value}."
     }
   },
   "rx": {
@@ -947,5 +965,46 @@
     "strength": "Strength",
     "reorder": "Reorder level",
     "rxOnly": "Prescription only"
+  },
+  "lab": {
+    "newOrder": "New order",
+    "orders": "Orders",
+    "tests": "Tests",
+    "catalogue": "Test catalogue and reference ranges",
+    "status": {
+      "ORDERED": "Ordered",
+      "SAMPLE_COLLECTED": "Sample collected",
+      "RESULTED": "Results entered",
+      "APPROVED": "Approved",
+      "CANCELLED": "Cancelled"
+    },
+    "notApprovedNote": "Not approved yet. This report cannot be sent or shown to the patient.",
+    "collect": "Collect sample",
+    "results": "Results",
+    "test": "Test",
+    "result": "Result",
+    "range": "Reference range",
+    "sample": "Sample",
+    "acked": "acknowledged",
+    "order": "Order",
+    "allCollected": "All samples collected.",
+    "sampleType": "Sample type",
+    "barcode": "Barcode",
+    "ackCritical": "Acknowledge critical",
+    "approve": "Approve report",
+    "sendWhatsApp": "Send to patient",
+    "sent": "Sent",
+    "unit": "Unit",
+    "options": "Options (comma separated)",
+    "approved": "approved",
+    "low": "Low",
+    "high": "High",
+    "criticalLow": "Critical low",
+    "criticalHigh": "Critical high",
+    "addRange": "Add range",
+    "modality": "Modality",
+    "study": "Study",
+    "files": "Files",
+    "report": "Report"
   }
 }

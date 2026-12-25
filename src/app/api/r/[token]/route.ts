@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { certificateHtml, invoiceHtml, prescriptionHtml } from "@/integrations/pdf/documents";
+import { certificateHtml, invoiceHtml, labReportHtml, prescriptionHtml, radiologyReportHtml } from "@/integrations/pdf/documents";
 import { renderPdf } from "@/integrations/pdf/renderer";
 import { storage } from "@/integrations/storage";
 import { systemActor } from "@/modules/core/domain/types";
@@ -46,6 +46,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     const c = await services.prescriptions.certificate(id);
     if (!c) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
     pdf = await renderPdf(certificateHtml(c, clinic, patient, await services.schedule.getDoctor(c.doctorId)));
+  } else if (kind === "lab" && id) {
+    // Only approved reports open; every opening is a recorded delivery (the database refuses unapproved ones).
+    const order = await services.lab.get(id);
+    if (order.status !== "APPROVED") return Response.json({ error: "NOT_FOUND" }, { status: 404 });
+    await services.repos.lab.recordDelivery("LAB", id, "LINK", "system:doc-link");
+    pdf = await renderPdf(labReportHtml(order, clinic, patient));
+  } else if (kind === "rad" && id) {
+    const o = await services.radiology.get(id);
+    if (o.status !== "APPROVED") return Response.json({ error: "NOT_FOUND" }, { status: 404 });
+    await services.repos.lab.recordDelivery("RADIOLOGY", id, "LINK", "system:doc-link");
+    pdf = await renderPdf(radiologyReportHtml(o, clinic, patient));
   } else {
     pdf = await storage().get(res.fileKey);
   }

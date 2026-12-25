@@ -121,5 +121,16 @@ export function createNotifiers(deps: {
     });
   }
 
-  return { appointment, prescription, billing, reminder, followUp, docLink };
+  /** Approved lab/radiology report: short-lived, date-of-birth-checked link to the patient's own number. */
+  async function report(tx: unknown, input: { kind: "LAB" | "RADIOLOGY"; orderId: string; patientId: string; number: string }) {
+    const patient = await readPatient(tx, input.patientId);
+    const link = await docLink(tx, patient.id, `${input.kind === "LAB" ? "lab" : "rad"}:${input.orderId}`, `${input.number}.pdf`);
+    if (!link) return;
+    await deps.messaging.enqueueTemplate(tx, {
+      branchId: null, kind: "report", toPhone: patient.phone, patientId: patient.id, template: "report_ready", language: "en",
+      variables: [await clinicName(tx), link], dedupeKey: `report:${input.orderId}`, document: { url: link, fileName: "report.pdf" },
+    });
+  }
+
+  return { appointment, prescription, billing, reminder, followUp, docLink, report };
 }

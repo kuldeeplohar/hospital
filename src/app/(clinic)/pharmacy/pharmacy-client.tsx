@@ -146,7 +146,7 @@ export function PurchaseForm({ suppliers, items }: { suppliers: { id: string; na
   const { t } = useI18n();
   const router = useRouter();
   const empty = { itemId: items[0]?.id ?? "", batchNo: "", expiryDate: "", mfgDate: "", quantity: "", cost: "", mrp: "", salePrice: "" };
-  const [head, setHead] = useState({ supplierId: suppliers[0]?.id ?? "", invoiceNo: "", invoiceDate: new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10) });
+  const [head, setHead] = useState(() => ({ supplierId: suppliers[0]?.id ?? "", invoiceNo: "", invoiceDate: new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10) }));
   const [lines, setLines] = useState([empty]);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [msg, setMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);

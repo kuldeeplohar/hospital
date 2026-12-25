@@ -87,3 +87,27 @@ export function certificateHtml(c: Certificate, clinic: ClinicHeader, patient: P
     <div style="white-space:pre-wrap;margin-top:12px">${e(c.body)}</div>
     <div style="margin-top:60px;text-align:right"><strong>${e(doctor.name)}</strong><div class="muted">${e(doctor.qualification ?? "")}</div><div class="muted">${doctor.registrationNo ? `Reg. ${e(doctor.registrationNo)}` : ""}</div></div>`;
 }
+
+export function labReportHtml(order: import("@/modules/lab/domain/types").LabOrderView, clinic: ClinicHeader, patient: PatientHeader) {
+  const approved = order.status === "APPROVED";
+  const rows = order.tests
+    .map((t) => {
+      const r = t.result;
+      const value = r ? (r.valueNumber !== null ? String(r.valueNumber) : (r.valueText ?? "")) : "—";
+      const range = t.range ? `${t.range.low ?? ""} – ${t.range.high ?? ""}` : "";
+      const flag = r && r.flag !== "NORMAL" ? ` <strong>(${r.flag.replace("_", " ")})</strong>` : "";
+      return `<tr><td>${e(t.testName)}</td><td>${e(value)}${flag}</td><td>${e(t.unit ?? "")}</td><td>${e(range)}</td></tr>`;
+    })
+    .join("");
+  return `${header(clinic, "Laboratory report", `${e(order.number)}<br>${order.approvedAt ? formatIstDateTime(order.approvedAt) : ""}`)}
+    ${approved ? "" : `<div class="box" style="border:3px solid #000;font-weight:700;text-align:center">NOT APPROVED — NOT FOR THE PATIENT</div>`}
+    ${patientLine(patient)}
+    <table><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference range</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted" style="margin-top:16px">Reference ranges are set and approved by the laboratory.</p>`;
+}
+
+export function radiologyReportHtml(o: { number: string; modality: string; studyName: string; reportText: string | null; status: string; approvedAt: Date | null }, clinic: ClinicHeader, patient: PatientHeader) {
+  return `${header(clinic, "Radiology report", `${e(o.number)}<br>${o.approvedAt ? formatIstDateTime(o.approvedAt) : ""}`)}
+    ${o.status === "APPROVED" ? "" : `<div class="box" style="border:3px solid #000;font-weight:700;text-align:center">NOT APPROVED — NOT FOR THE PATIENT</div>`}
+    ${patientLine(patient)}<h2>${e(o.modality)}: ${e(o.studyName)}</h2><div style="white-space:pre-wrap">${e(o.reportText ?? "")}</div>`;
+}
