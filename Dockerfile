@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 FROM node:24-bookworm-slim AS base
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 WORKDIR /app
+# Headless Chromium renders PDFs (correct Hindi shaping). Fonts are embedded by the app.
+RUN npx -y playwright-core@1.66.1 install --with-deps chromium-headless-shell && chmod -R a+rx /ms-playwright
 
 FROM base AS deps
 COPY package.json package-lock.json ./

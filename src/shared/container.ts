@@ -23,6 +23,12 @@ import { AppointmentService } from "@/modules/appointments/services/appointment.
 import { PrismaOpdRepository } from "@/modules/opd/repositories/opd.prisma.repository";
 import type { OpdRepository } from "@/modules/opd/repositories/opd.repository";
 import { OpdService } from "@/modules/opd/services/opd.service";
+import { PrismaPrescriptionRepository } from "@/modules/prescriptions/repositories/prescription.prisma.repository";
+import type { PrescriptionRepository } from "@/modules/prescriptions/repositories/prescription.repository";
+import { PrescriptionService } from "@/modules/prescriptions/services/prescription.service";
+import { PrismaBillingRepository } from "@/modules/billing/repositories/billing.prisma.repository";
+import type { BillingRepository } from "@/modules/billing/repositories/billing.repository";
+import { BillingService } from "@/modules/billing/services/billing.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -33,6 +39,8 @@ export interface TenantRepositories extends CoreRepositories {
   schedule: ScheduleRepository;
   appointments: AppointmentRepository;
   opd: OpdRepository;
+  prescriptions: PrescriptionRepository;
+  billing: BillingRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -44,6 +52,8 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     schedule: new PrismaScheduleRepository(db),
     appointments: new PrismaAppointmentRepository(db),
     opd: new PrismaOpdRepository(db),
+    prescriptions: new PrismaPrescriptionRepository(db),
+    billing: new PrismaBillingRepository(db),
   };
 }
 
@@ -67,6 +77,10 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
   const appointments = new AppointmentService(repos, uow as never, schedule);
   schedule.connectBookings({ bookingsBetween: (d, f, t) => appointments.bookingsBetween(d, f, t) });
   const opd = new OpdService(repos, uow as never, schedule, appointments, settings);
+  const patients = new PatientService(repos, uow);
+  const prescriptions = new PrescriptionService(repos, uow, opd, patients, schedule);
+  const billing = new BillingService(repos, uow, settings);
+  opd.connectCharges({ onEncounterOpened: (tx, enc, doctor, actor) => billing.consultationCharge(tx, enc, doctor, actor) });
   return {
     repos,
     uow,
@@ -74,10 +88,12 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     setup: new TenantSetupService(uow),
     exports: new ExportService(new PrismaExportRepository(db)),
     staff: new StaffService(repos, uow, staffIdentity),
-    patients: new PatientService(repos, uow),
+    patients,
     schedule,
     appointments,
     opd,
+    prescriptions,
+    billing,
   };
 }
 

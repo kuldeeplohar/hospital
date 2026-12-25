@@ -12,7 +12,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
-  serverExternalPackages: ["pg", "pg-boss", "pdfkit", "sharp", "@prisma/client", "@prisma/adapter-pg", "embedded-postgres"],
+  serverExternalPackages: ["pg", "pg-boss", "playwright-core", "sharp", "@prisma/client", "@prisma/adapter-pg", "embedded-postgres"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
   },

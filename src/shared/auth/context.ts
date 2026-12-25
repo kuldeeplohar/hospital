@@ -139,6 +139,7 @@ export const loadClinicContext = cache(async (): Promise<ContextResult> => {
     ip: meta.ip,
     requestId: meta.requestId,
     isSupport: supportGrant !== null,
+    roleKeys: staff?.roles.map((r) => r.key) ?? [],
   };
   return { ok: true, ctx: { tenant, user, staff, actor, permissions, services, supportGrant, meta } };
 });

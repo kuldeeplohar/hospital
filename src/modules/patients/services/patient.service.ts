@@ -32,6 +32,11 @@ export class PatientService {
     return patient.familyGroupId ? (await this.repos.patients.family(patient.familyGroupId)).filter((x) => x.id !== patient.id) : [];
   }
 
+  /** Active allergies, including those recorded on merged duplicate records. */
+  activeAllergies(patientId: string) {
+    return this.repos.patients.activeAllergies(patientId);
+  }
+
   /** All ids whose history belongs to this patient (merged records included). */
   historyIds(id: string) {
     return this.repos.patients.mergedIds(id);

@@ -1,6 +1,6 @@
 // Deep-merges a fragment { en: {...}, hi: {...} } into the translation files.
-const fs = require("fs");
-const path = require("path");
+import fs from "node:fs";
+import path from "node:path";
 const frag = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 function merge(a, b) { for (const [k, v] of Object.entries(b)) { if (v && typeof v === "object" && !Array.isArray(v)) { a[k] = merge(a[k] && typeof a[k] === "object" ? a[k] : {}, v); } else a[k] = v; } return a; }
 for (const lang of ["en", "hi"]) {

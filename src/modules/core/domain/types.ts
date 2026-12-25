@@ -9,6 +9,8 @@ export interface Actor {
   requestId: string;
   /** True when a platform support user acts under an approved grant. */
   isSupport?: boolean;
+  /** Role keys of the staff member (e.g. "doctor"); some rules need a role, not just a permission. */
+  roleKeys?: string[];
 }
 
 export function systemActor(name: string, branchId: string, requestId = `sys-${Date.now()}`): Actor {
