@@ -44,6 +44,9 @@ export const tenantHandlers: Record<string, TenantJobHandler> = {
   "ipd.daily-charges": async ({ services, actor, now }) => {
     await services.ipd.dailyCharges(actor, now);
   },
+  "store.equipment-service-due": async ({ services, actor, now }) => {
+    await services.store.flagServiceDue(actor, istDate(now));
+  },
   "platform.cleanup": async ({ services, now }) => {
     await services.repos.idempotency.deleteOlderThan(new Date(now.getTime() - 7 * 86_400_000));
   },
@@ -60,4 +63,5 @@ export const schedules: { job: string; cron: string }[] = [
   { job: "whatsapp.follow-ups", cron: "0 9 * * *" },
   { job: "leads.review-requests", cron: "0 11 * * *" },
   { job: "ipd.daily-charges", cron: "10 0 * * *" },
+  { job: "store.equipment-service-due", cron: "30 6 * * *" },
 ];

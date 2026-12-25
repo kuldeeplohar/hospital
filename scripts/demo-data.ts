@@ -34,6 +34,7 @@ const DOCTORS: Record<ClientType, { name: string; spec: string; room: string; fe
 export async function seedClinicDemoData(t: TenantContainer, type: ClientType, actor: Actor): Promise<void> {
   await seedPharmacy(t, type, actor);
   await seedWards(t, type, actor);
+  await seedHospitalServices(t, type, actor);
   const profile = await t.settings.get("clinic.profile");
   if (!profile.timings) {
     const { _version, ...rest } = profile;
@@ -125,4 +126,37 @@ async function seedWards(t: TenantContainer, type: ClientType, actor: Actor) {
   for (const code of ["P-101", "P-102"]) await t.ipd.addBed(actor, { wardId: pvt.id, code });
   const icu = await t.ipd.createWard(actor, { name: "ICU", type: "ICU", dailyCharge: 8_000_00 });
   for (const code of ["ICU-1", "ICU-2"]) await t.ipd.addBed(actor, { wardId: icu.id, code });
+}
+
+/** Hospital demo: an insurer and a TPA, an ambulance, two equipment items and a few blood units (all invented). */
+async function seedHospitalServices(t: TenantContainer, type: ClientType, actor: Actor) {
+  if (type !== "HOSPITAL") return;
+  if (!(await t.insurance.insurers()).length) {
+    await t.insurance.createInsurer(actor, { name: "Demo Health Insurance Co.", kind: "INSURER", requiredDocs: ["POLICY_COPY", "ID_PROOF"] });
+    await t.insurance.createInsurer(actor, { name: "Demo TPA Services", kind: "TPA", requiredDocs: [] });
+  }
+  if (!(await t.store.ambulances()).length) await t.store.addAmbulance(actor, { regNumber: "RJ14-DEMO-01", kind: "BLS" });
+  if (!(await t.store.equipment()).length) {
+    await t.store.addEquipment(actor, { assetTag: "DEMO-VENT-01", name: "Ventilator", location: "ICU", serviceIntervalDays: 90, lastServiceOn: addDays(istDate(), -86) });
+    await t.store.addEquipment(actor, { assetTag: "DEMO-DEFIB-01", name: "Defibrillator", location: "Emergency", serviceIntervalDays: 180, lastServiceOn: addDays(istDate(), -20) });
+  }
+  // One insured bill with a draft claim, so the insurance screens have something to show.
+  if (!(await t.insurance.listClaims()).length) {
+    const insurer = (await t.insurance.insurers()).find((i) => i.kind === "INSURER");
+    const doctor = (await t.schedule.listDoctors())[0];
+    const patient = (await t.repos.patients.search({ q: "Sunita", limit: 1 })).items[0];
+    if (insurer && doctor && patient) {
+      const tok = await t.opd.createWalkInToken(actor, { patientId: patient.id, doctorId: doctor.id, priority: "NORMAL", idempotencyKey: "demo-insured-visit-0001" });
+      await t.billing.addCharge(actor, { encounterId: tok.encounterId, patientId: patient.id, category: "PROCEDURE", description: "Minor procedure (demo)", quantity: 1, unitPricePaise: 2_500_00, sourceType: "demo", sourceId: "demo-insured-charge" });
+      const draft = await t.billing.createDraft(actor, { patientId: patient.id, encounterId: tok.encounterId, idempotencyKey: "demo-insured-bill-00001" });
+      const inv = await t.billing.finalize({ ...actor, roleKeys: ["owner"] }, { invoiceId: draft.id, version: draft.version, acknowledgedWarnings: [{ code: "UNPAID_OLDER_BILL", reason: "demo data" }] });
+      const policy = await t.insurance.addPolicy(actor, { patientId: patient.id, insurerId: insurer.id, tpaId: null, policyNumber: "DEMO-POL-0001", memberId: "DEMO-MEM-01", holderName: patient.name, validFrom: addDays(istDate(), -100), validTo: addDays(istDate(), 265), sumInsuredPaise: 3_00_000_00 });
+      await t.insurance.createClaim(actor, { policyId: policy.id, invoiceId: inv.id, claimed: Math.round(inv.totalPaise * 0.8), acknowledgedWarnings: [], idempotencyKey: "demo-insured-claim-0001" });
+    }
+  }
+  if (!(await t.store.bloodStock()).length) {
+    for (const [n, g, c] of [["DEMO-BU-001", "O+", "PRBC"], ["DEMO-BU-002", "B+", "PRBC"], ["DEMO-BU-003", "A+", "FFP"]] as const) {
+      await t.store.addBloodUnit(actor, { unitNumber: n, bloodGroup: g, component: c, collectedOn: addDays(istDate(), -2), expiresOn: addDays(istDate(), 33) });
+    }
+  }
 }

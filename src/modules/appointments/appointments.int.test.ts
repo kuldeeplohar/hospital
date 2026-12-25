@@ -112,9 +112,12 @@ describe("appointments", () => {
   });
 
   it("free slots exclude taken and break times", async () => {
+    // Book its own slot so this test does not depend on another test's result.
+    const p = await makePatient(t, "Slot Owner");
+    await book(p.id, tomorrowAt(15, 45));
     const date = addDays(istDate(), 1);
     const slots = await t.c.schedule.slots(doctorId, date);
-    const taken = slots.find((s) => s.startAt.getTime() === tomorrowAt(10, 0).getTime());
+    const taken = slots.find((s) => s.startAt.getTime() === tomorrowAt(15, 45).getTime());
     expect(taken?.available).toBe(false);
     expect(slots.some((s) => s.startAt.getTime() === tomorrowAt(13, 0).getTime())).toBe(false);
   });

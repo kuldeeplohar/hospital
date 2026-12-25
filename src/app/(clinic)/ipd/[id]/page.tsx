@@ -5,9 +5,12 @@ import { guardPage } from "@/shared/auth/page";
 import { formatIstDateTime, formatIstTime } from "@/shared/dates";
 import { NotFoundError } from "@/shared/errors";
 import { getT } from "@/shared/i18n/server";
+import { formatPaise } from "@/shared/money";
 import { Badge, PageHeader, Section } from "@/shared/ui/display";
 import { VitalsForm } from "../../opd/vitals-form";
 import { MonitoringForm } from "../../emergency/emergency-client";
+import { PreAuthDecision, PreAuthForm } from "../../insurance/insurance-client";
+import { DietForm } from "../../store/store-client";
 import { MonitoringTable } from "../../emergency/monitoring-table";
 import { DischargeButton, MarButton, MedOrderForm, NoteForm, StopMed, SummaryForm, TransferForm } from "../ipd-client";
 
@@ -32,6 +35,12 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
   const finalBill = adm.status === "DISCHARGED" ? (await ctx.services.billing.listInvoices({ patientId: adm.patientId, limit: 50 })).items.find((i) => i.encounterId === adm.encounterId) ?? null : null;
   const showChart = ctx.tenant.modules.has("emergency") && ctx.permissions.has("icu.chart");
   const monitoring = showChart ? await ctx.services.emergency.monitoring(adm.encounterId) : [];
+  const insuranceOn = ctx.tenant.modules.has("insurance") && ctx.permissions.has("insurance.view");
+  const [policies, insurers, preAuths] = insuranceOn
+    ? await Promise.all([ctx.services.insurance.policies(adm.patientId), ctx.services.insurance.insurers(), ctx.services.insurance.preAuths(adm.encounterId)])
+    : [[], [], []];
+  const dietOn = ctx.tenant.modules.has("store");
+  const diets = dietOn ? await ctx.services.store.dietHistory(id) : [];
   const beds = wards.flatMap((w) => w.beds.map((b) => ({ ...b, label: `${w.name} · ${b.code}` })));
   const admitted = adm.status === "ADMITTED";
   const can = (p: string) => ctx.permissions.has(p) && ctx.tenant.access.mode !== "READ_ONLY";
@@ -68,6 +77,25 @@ export default async function AdmissionPage({ params }: { params: Promise<{ id: 
           {admitted && can("nursing.chart") ? <NoteForm admissionId={id} /> : null}
           <ul className="mt-2 space-y-1 text-sm">{notes.map((n, i) => <li key={i}><Badge>{t(n.kind === "HANDOVER" ? "ipd.handover" : "ipd.note")}</Badge> <span className="text-muted-foreground">{formatIstDateTime(n.createdAt, locale)}</span> <span className="whitespace-pre-wrap">{n.note}</span></li>)}</ul>
         </Section>
+        {insuranceOn ? (
+          <Section title={t("ins.preAuth")}>
+            <ul className="mb-2 space-y-2 text-sm">
+              {preAuths.map((a) => (
+                <li key={a.id}>
+                  <strong>{a.number}</strong> · {formatPaise(a.requestedPaise)} · {t(`ins.paStatus.${a.status}`)}{a.approvedPaise !== null ? ` · ${t("ins.approved")} ${formatPaise(a.approvedPaise)}` : ""}
+                  {can("claim.manage") && !["REJECTED", "CANCELLED"].includes(a.status) ? <PreAuthDecision preAuthId={a.id} version={a.version} /> : null}
+                </li>
+              ))}
+            </ul>
+            {admitted && can("claim.manage") ? <PreAuthForm encounterId={adm.encounterId} policies={policies.filter((p) => p.active).map((p) => ({ id: p.id, name: `${insurers.find((i) => i.id === p.insurerId)?.name ?? ""} · ${p.policyNumber}` }))} /> : null}
+          </Section>
+        ) : null}
+        {dietOn ? (
+          <Section title={t("store.diet")}>
+            <ul className="mb-2 text-sm">{diets.map((d) => <li key={d.id}>{t(`store.diets.${d.dietType}`)}{d.notes ? ` · ${d.notes}` : ""} · {formatIstDateTime(d.startAt, locale)}{d.endAt ? ` → ${formatIstDateTime(d.endAt, locale)}` : ` → ${t("ipd.now")}`}</li>)}</ul>
+            {admitted && can("diet.manage") ? <DietForm admissionId={id} /> : null}
+          </Section>
+        ) : null}
         {showChart ? (
           <Section title={t("er.monitoring")} className="xl:col-span-2">
             {admitted && can("icu.chart") ? <div className="mb-4"><MonitoringForm encounterId={adm.encounterId} /></div> : null}

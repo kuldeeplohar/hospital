@@ -270,7 +270,7 @@ export const DEFAULT_ROLES: ReadonlyArray<{ key: string; name: string; permissio
       "prescription.view", "prescription.write", "prescription.sign", "prescription.amend", "certificate.issue", "template.manage",
       "invoice.view", "report.view", "lab.view", "lab.order", "radiology.view", "radiology.order", "radiology.report",
       "ipd.view", "ipd.admit", "ipd.discharge", "nursing.view", "emergency.view", "emergency.triage", "emergency.mlc", "icu.chart",
-      "ot.view", "ot.schedule", "ot.notes", "ot.emergency-override", "video.consult",
+      "ot.view", "ot.schedule", "ot.notes", "ot.emergency-override", "video.consult", "store.view", "diet.manage",
     ),
   },
   {
@@ -281,7 +281,7 @@ export const DEFAULT_ROLES: ReadonlyArray<{ key: string; name: string; permissio
       "schedule.view", "opd.view", "opd.token.create", "opd.queue.manage", "vitals.record",
       "invoice.view", "invoice.create", "invoice.finalize", "invoice.discount", "payment.collect", "cash.close",
       "whatsapp.view", "whatsapp.takeover", "lead.view", "lead.manage", "ipd.view", "ipd.admit", "emergency.view", "emergency.triage",
-      "insurance.view",
+      "insurance.view", "store.view", "ambulance.manage",
     ),
   },
   {
@@ -289,12 +289,12 @@ export const DEFAULT_ROLES: ReadonlyArray<{ key: string; name: string; permissio
     permissions: P(
       "patient.view", "patient.clinical.view", "opd.view", "vitals.record", "prescription.view",
       "ipd.view", "ipd.transfer", "nursing.view", "nursing.chart", "nursing.mar", "nursing.handover",
-      "emergency.view", "emergency.triage", "icu.chart", "ot.view", "lab.view", "lab.sample",
+      "emergency.view", "emergency.triage", "icu.chart", "ot.view", "ot.notes", "lab.view", "lab.sample", "store.view", "diet.manage",
     ),
   },
   {
     key: "lab", name: "Laboratory",
-    permissions: [...P("patient.view", "invoice.view"), ...(all(["lab.", "radiology."]) as Permission[])],
+    permissions: [...P("patient.view", "invoice.view", "store.view", "bloodbank.manage"), ...(all(["lab.", "radiology."]) as Permission[])],
   },
   {
     key: "pharmacy", name: "Pharmacy",
@@ -304,7 +304,7 @@ export const DEFAULT_ROLES: ReadonlyArray<{ key: string; name: string; permissio
     key: "accounts", name: "Accounts",
     permissions: P(
       "invoice.view", "invoice.credit", "invoice.refund", "cash.close", "report.view", "report.financial",
-      "accounts.view", "expense.manage", "vendor.pay", "hr.view", "hr.salary", "hr.commission", "insurance.view", "claim.manage",
+      "accounts.view", "expense.manage", "vendor.pay", "hr.view", "hr.salary", "hr.commission", "insurance.view", "insurance.manage", "claim.manage",
     ),
   },
 ];

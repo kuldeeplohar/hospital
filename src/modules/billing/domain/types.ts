@@ -2,7 +2,7 @@ import { allocate, computeLine, type Paise } from "@/shared/money";
 import type { IsoDate } from "@/shared/dates";
 
 export type ChargeCategory = "CONSULTATION" | "PROCEDURE" | "LAB" | "RADIOLOGY" | "PHARMACY" | "OT" | "BED" | "NURSING" | "OTHER";
-export type PaymentMode = "CASH" | "UPI" | "CARD" | "BANK" | "ADVANCE";
+export type PaymentMode = "CASH" | "UPI" | "CARD" | "BANK" | "ADVANCE" | "INSURANCE";
 
 export interface TaxRate { id: string; name: string; rateBp: number; active: boolean }
 export interface ServiceItem { id: string; code: string; name: string; category: ChargeCategory; pricePaise: Paise; hsnSac: string | null; taxRateId: string | null; taxExempt: boolean; active: boolean; version: number }

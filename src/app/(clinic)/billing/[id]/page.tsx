@@ -8,6 +8,7 @@ import { getT } from "@/shared/i18n/server";
 import { Badge, PageHeader, Section, Table, Td, Th } from "@/shared/ui/display";
 import { Button } from "@/shared/ui/button";
 import { AddItem, CreditNoteForm, DiscountForm, FinalizeButton, PaymentForm, RefundForm, RemoveLine } from "./invoice-client";
+import { NewClaimForm } from "../../insurance/insurance-client";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const g = await guardPage({ permission: "invoice.view" });
@@ -34,6 +35,13 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const writable = ctx.tenant.access.mode !== "READ_ONLY";
   const can = (p: string) => ctx.permissions.has(p) && writable;
   const counters = (await ctx.services.settings.get("billing")).counters;
+  const insuranceOn = ctx.tenant.modules.has("insurance") && ctx.permissions.has("insurance.view") && invoice.status === "FINAL";
+  const split = insuranceOn ? await ctx.services.insurance.dueSplit(invoice.id) : null;
+  const patientDue = split ? split.patient : invoice.duePaise;
+  const policies = insuranceOn ? await ctx.services.insurance.policies(patient.id) : [];
+  const insurers = insuranceOn ? await ctx.services.insurance.insurers() : [];
+  const preAuths = insuranceOn && invoice.encounterId ? await ctx.services.insurance.preAuths(invoice.encounterId) : [];
+  const claimable = split ? Math.max(0, invoice.totalPaise - invoice.creditedPaise - split.claims.filter((c) => c.status !== "REJECTED" && c.status !== "CANCELLED").reduce((a, c) => a + (c.status === "SETTLED" ? c.settledPaise + c.tdsPaise : c.claimedPaise), 0)) : 0;
   return (
     <>
       <PageHeader
@@ -87,8 +95,28 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <dt className="text-sm text-muted-foreground">{t("bill.advanceBalance")}</dt><dd className="text-right text-sm text-muted-foreground">{formatPaise(advance)}</dd>
             </dl>
           </Section>
-          {invoice.status === "FINAL" && invoice.duePaise > 0 && can("payment.collect") ? (
-            <Section title={t("bill.collect")}><PaymentForm patientId={patient.id} invoiceId={invoice.id} due={invoice.duePaise} advance={advance} counters={counters} /></Section>
+          {split ? (
+            <Section title={t("ins.dueSplit")}>
+              <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
+                <dt>{t("ins.insurerDue")}</dt><dd className="text-right font-semibold">{formatPaise(split.insurer)}</dd>
+                <dt>{t("ins.patientDue")}</dt><dd className="text-right font-semibold">{formatPaise(split.patient)}</dd>
+                <dt className="text-muted-foreground">{t("ins.paidByInsurer")}</dt><dd className="text-right text-muted-foreground">{formatPaise(split.paidByInsurer)}</dd>
+              </dl>
+              {split.claims.length ? <ul className="mt-2 text-sm">{split.claims.map((c) => <li key={c.id}><Link className="text-accent underline" href={`/insurance/claims/${c.id}`}>{c.number}</Link> · {t(`ins.status.${c.status}`)} · {formatPaise(c.claimedPaise)}</li>)}</ul> : null}
+              {can("claim.manage") && claimable > 0 ? (
+                <div className="mt-3">
+                  <NewClaimForm
+                    invoiceId={invoice.id}
+                    policies={policies.filter((p) => p.active).map((p) => ({ id: p.id, name: `${insurers.find((i) => i.id === p.insurerId)?.name ?? ""} · ${p.policyNumber} (${p.validFrom} – ${p.validTo})` }))}
+                    preAuths={preAuths.filter((a) => a.status === "APPROVED" || a.status === "PARTIAL").map((a) => ({ id: a.id, name: `${a.number} · ${formatPaise(a.approvedPaise ?? 0)}` }))}
+                    suggested={(claimable / 100).toFixed(2)}
+                  />
+                </div>
+              ) : null}
+            </Section>
+          ) : null}
+          {invoice.status === "FINAL" && patientDue > 0 && can("payment.collect") ? (
+            <Section title={t("bill.collect")}><PaymentForm patientId={patient.id} invoiceId={invoice.id} due={patientDue} advance={advance} counters={counters} /></Section>
           ) : null}
           {payments.length ? (
             <Section title={t("bill.payments")}>

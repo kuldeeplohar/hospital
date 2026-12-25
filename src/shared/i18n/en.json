@@ -54,7 +54,8 @@
     "charactersLeft": "{count} characters left",
     "of": "of",
     "none": "None",
-    "change": "Change"
+    "change": "Change",
+    "saved": "Saved."
   },
   "brand": {
     "tagline": "Simple software for clinics and hospitals"
@@ -499,6 +500,38 @@
       "sameDoctor": "Surgeon and anaesthetist must be different people.",
       "signOutIncomplete": "Complete the sign-out checklist first.",
       "surgeonBusy": "The surgeon has another surgery at this time."
+    },
+    "ins": {
+      "aboveBill": "Total claims cannot be more than the final bill. Maximum now: {max}.",
+      "approvedAboveClaim": "Approved amount cannot be more than the claim.",
+      "closed": "This claim is closed.",
+      "documentAttached": "This document is already attached.",
+      "documentsMissing": "Attach these documents first: {kinds}.",
+      "insurerExists": "This insurer already exists.",
+      "insurerInactive": "This insurer is not active.",
+      "notApproved": "Only an approved claim can be settled.",
+      "notDraft": "Only a draft claim can be submitted.",
+      "notSubmitted": "The claim is not with the insurer.",
+      "policyExists": "This policy is already added for the patient.",
+      "policyExpired": "The policy is not valid on {date}.",
+      "preAuthClosed": "This pre-authorisation is closed.",
+      "queryAnswered": "This query is already answered.",
+      "settleAboveApproved": "Received amount plus TDS cannot be more than the approved amount.",
+      "settleAboveDue": "This is more than the bill due ({due}).",
+      "validToBeforeFrom": "\"Valid to\" must be on or after \"Valid from\"."
+    },
+    "store": {
+      "ambulanceBusy": "This ambulance is already on a trip.",
+      "ambulanceExists": "This vehicle is already added.",
+      "ambulanceInactive": "This ambulance is not in service.",
+      "assetExists": "This asset tag already exists.",
+      "expired": "This unit has expired and cannot be issued.",
+      "expiryBeforeCollection": "Expiry cannot be before collection.",
+      "notCompatible": "Only a compatible crossmatch can be issued.",
+      "notInStock": "This unit is not in stock.",
+      "serviceBeforeLast": "Service date cannot be before the last service.",
+      "tripClosed": "This trip is already closed.",
+      "unitExists": "This unit number already exists."
     }
   },
   "errors": {
@@ -580,7 +613,8 @@
       "ID": "ID proof",
       "OTHER": "Other"
     },
-    "hospitalHistory": "Emergency, admissions and surgeries"
+    "hospitalHistory": "Emergency, admissions and surgeries",
+    "phone": "Mobile number"
   },
   "doctor": {
     "title": "Doctors & schedule",
@@ -762,6 +796,12 @@
     },
     "ot": {
       "noConsent": "Consent is not recorded. Continue only in an emergency, with the reason."
+    },
+    "ins": {
+      "aboveApproved": "Claim is above the approved pre-authorisation ({approved})."
+    },
+    "store": {
+      "groupDiffers": "Patient's recorded blood group is {patient}; this unit is {unit}."
     }
   },
   "rx": {
@@ -843,7 +883,8 @@
       "UPI": "UPI",
       "CARD": "Card",
       "BANK": "Bank transfer",
-      "ADVANCE": "From advance"
+      "ADVANCE": "From advance",
+      "INSURANCE": "Insurance"
     },
     "reference": "Reference / UTR",
     "asAdvance": "Keep extra as advance",
@@ -1291,6 +1332,176 @@
       "countsCorrect": "Instrument, swab and needle counts correct",
       "specimenLabelled": "Specimens labelled",
       "equipmentIssues": "Equipment problems noted"
+    }
+  },
+  "ins": {
+    "addInsurer": "Add insurer / TPA",
+    "addInsurerFirst": "Add an insurer or TPA first.",
+    "addPolicy": "Add policy",
+    "amounts": "Amounts",
+    "answer": "Reply sent",
+    "approved": "Approved (₹)",
+    "attach": "Attach",
+    "billDue": "Bill due",
+    "cancelClaim": "Cancel claim",
+    "claimAmount": "Claim amount (₹)",
+    "claims": "Claims",
+    "createClaim": "Create claim",
+    "decision": "Insurer decision",
+    "docsComplete": "All required documents are attached.",
+    "document": "Document",
+    "documents": "Documents",
+    "dueSplit": "Who pays what",
+    "hint": "Patient dues and insurer dues are kept separate. Any shortfall after settlement becomes the patient's due.",
+    "holder": "Policy holder",
+    "insurer": "Insurer",
+    "insurerDue": "Insurer to pay",
+    "insurerName": "Name",
+    "insurerQuery": "Insurer's query",
+    "insurerRef": "Insurer reference",
+    "insurers": "Insurers and TPAs",
+    "memberId": "Member / card ID",
+    "missing": "Missing",
+    "noPolicy": "No insurance policy on this patient.",
+    "paidByInsurer": "Paid by insurer",
+    "patientDue": "Patient to pay",
+    "policy": "Policy",
+    "policyNumber": "Policy number",
+    "preAuth": "Pre-authorisation",
+    "queries": "Queries",
+    "recordQuery": "Record query",
+    "requestPreAuth": "Request pre-authorisation",
+    "requested": "Amount requested (₹)",
+    "requiredDocs": "Documents this insurer needs",
+    "settle": "Record settlement",
+    "settledAmount": "Amount received (₹)",
+    "shortfall": "Shortfall (patient)",
+    "submit": "Submit claim",
+    "sumInsured": "Sum insured (₹)",
+    "tds": "TDS (₹)",
+    "tpa": "TPA",
+    "uploadOnPatient": "Upload the documents on the patient page first.",
+    "utr": "UTR / cheque no.",
+    "validFrom": "Valid from",
+    "validTo": "Valid to",
+    "status": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "QUERY": "Query",
+      "APPROVED": "Approved",
+      "SETTLED": "Settled",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "paStatus": {
+      "SUBMITTED": "Submitted",
+      "QUERY": "Query",
+      "APPROVED": "Approved",
+      "PARTIAL": "Partly approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "kinds": {
+      "INSURER": "Insurance company",
+      "TPA": "TPA",
+      "GOVT_SCHEME": "Government scheme",
+      "CORPORATE": "Corporate"
+    },
+    "docs": {
+      "POLICY_COPY": "Policy / card copy",
+      "ID_PROOF": "ID proof",
+      "PRESCRIPTION": "Prescription",
+      "LAB_REPORT": "Lab report",
+      "RADIOLOGY_REPORT": "Radiology report",
+      "DISCHARGE_SUMMARY": "Discharge summary",
+      "FINAL_BILL": "Final bill",
+      "PREAUTH_LETTER": "Pre-auth letter",
+      "OTHER": "Other"
+    }
+  },
+  "store": {
+    "addAmbulance": "Add ambulance",
+    "addEquipment": "Add equipment",
+    "addUnit": "Add blood unit",
+    "ambulance": "Ambulance",
+    "ambulances": "Ambulance",
+    "assetTag": "Asset tag",
+    "backInService": "Back in service",
+    "bloodBank": "Blood bank",
+    "caller": "Caller name",
+    "collectedOn": "Collected on",
+    "compatible": "Compatible",
+    "complete": "Trip done",
+    "component": "Component",
+    "cost": "Cost (₹)",
+    "crossmatch": "Crossmatch",
+    "diet": "Diet",
+    "dietType": "Diet",
+    "discard": "Discard",
+    "discardReason": "Reason to discard",
+    "dispatch": "Send ambulance",
+    "distance": "Km",
+    "driver": "Driver",
+    "drop": "Drop at",
+    "equipment": "Equipment service",
+    "equipmentName": "Equipment",
+    "expired": "Expired",
+    "expiresOn": "Expires",
+    "free": "Free",
+    "incompatible": "Not compatible",
+    "interval": "Service every (days)",
+    "issue": "Issue to patient",
+    "kitchen": "Kitchen list (admitted patients)",
+    "lastService": "Last service",
+    "location": "Location",
+    "nextService": "Next service",
+    "noDiet": "No diet order",
+    "noFreeAmbulance": "No ambulance free right now.",
+    "noStock": "No usable units in stock.",
+    "onTrip": "On trip",
+    "outOfOrder": "Mark out of order",
+    "pickup": "Pickup from",
+    "recordService": "Record service",
+    "regNumber": "Vehicle number",
+    "servicedOn": "Serviced on",
+    "setDiet": "Set diet",
+    "source": "Source / donor ref.",
+    "trips": "Recent trips",
+    "unitNumber": "Unit number",
+    "vendor": "Vendor",
+    "volume": "Volume (ml)",
+    "components": {
+      "WB": "Whole blood",
+      "PRBC": "Packed red cells",
+      "FFP": "Fresh frozen plasma",
+      "PLT": "Platelets",
+      "CRYO": "Cryoprecipitate"
+    },
+    "diets": {
+      "NORMAL": "Normal",
+      "SOFT": "Soft",
+      "LIQUID": "Liquid",
+      "DIABETIC": "Diabetic",
+      "RENAL": "Renal",
+      "LOW_SALT": "Low salt",
+      "HIGH_PROTEIN": "High protein",
+      "NBM": "Nothing by mouth (NBM)"
+    },
+    "ambulanceKinds": {
+      "BLS": "Basic life support",
+      "ALS": "Advanced life support",
+      "PATIENT_TRANSPORT": "Patient transport"
+    },
+    "tripStatus": {
+      "DISPATCHED": "On the way",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "eqStatus": {
+      "OK": "OK",
+      "SERVICE_DUE": "Service due soon",
+      "OVERDUE": "Service overdue",
+      "OUT_OF_ORDER": "Out of order"
     }
   }
 }

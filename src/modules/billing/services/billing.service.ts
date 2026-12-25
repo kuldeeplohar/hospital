@@ -34,8 +34,14 @@ export interface ChargeRequest {
   sourceId: string;
 }
 
+/** Port to the insurance module, so billing never imports it. */
+export interface InsurancePort {
+  outstandingByInvoice(tx: unknown, invoiceIds: string[]): Promise<Map<string, number>>;
+}
+
 export class BillingService {
   private notifier: BillingNotifier | null = null;
+  private insurance: InsurancePort | null = null;
   constructor(
     private readonly repos: Repos,
     private readonly uow: UnitOfWork<Repos>,
@@ -44,6 +50,49 @@ export class BillingService {
 
   connectNotifier(n: BillingNotifier) {
     this.notifier = n;
+  }
+
+  /** Insurance module (if present) tells billing how much of each invoice the insurer is still expected to pay. */
+  connectInsurance(port: InsurancePort) {
+    this.insurance = port;
+  }
+
+  private async insurerOutstanding(tx: unknown, invoiceIds: string[]): Promise<Map<string, number>> {
+    return this.insurance && invoiceIds.length ? this.insurance.outstandingByInvoice(tx, invoiceIds) : new Map();
+  }
+
+  /** Patient dues only: the part of each invoice the insurer is still expected to pay is not the patient's. */
+  private async patientDuesVia(repo: BillingRepository, tx: unknown, patientIds: string[], excludeInvoiceId?: string): Promise<number> {
+    if (!this.insurance) return repo.patientDues(patientIds, excludeInvoiceId);
+    const rows = await repo.invoiceDues(patientIds, excludeInvoiceId);
+    const insurer = await this.insurerOutstanding(tx, rows.map((r) => r.id));
+    return rows.reduce((a, r) => a + Math.max(0, r.due - Math.min(r.due, insurer.get(r.id) ?? 0)), 0);
+  }
+
+  /**
+   * Insurer settlement on a final invoice (mode INSURANCE, counter INSURER).
+   * Called by the insurance module inside its transaction; amount must not exceed the due.
+   */
+  async insurerPaymentInTx(tx: unknown, actor: Actor, input: { invoiceId: string; patientId: string; amount: number; reference: string; idempotencyKey: string }): Promise<Payment> {
+    const r = tx as Repos;
+    const claim = await r.idempotency.claim("payment", input.idempotencyKey, actor.id);
+    if (!claim.firstTime) {
+      const existing = await r.billing.paymentByKey(input.idempotencyKey);
+      if (existing) return existing;
+      throw new BlockedError("DUPLICATE_SUBMIT", "errors.conflict");
+    }
+    const inv = await r.billing.lockInvoice(input.invoiceId);
+    if (!inv || inv.patientId !== input.patientId) throw new NotFoundError("invoice");
+    if (inv.status !== "FINAL") throw new BlockedError("INVOICE_NOT_FINAL", "v.billing.notFinal");
+    if (input.amount > dueOf(inv)) throw new BlockedError("PAYMENT_ABOVE_DUE", "v.billing.aboveDue", "amount", { due: formatPaise(dueOf(inv)) });
+    const businessDate = istDate();
+    const settings = await this.settings.get("billing", r);
+    const fy = financialYear(businessDate);
+    const receiptNumber = `${settings.receiptPrefix}-${fy}-${String(await r.counters.next("receipt", fy)).padStart(6, "0")}`;
+    const payment = await r.billing.createPayment({ branchId: actor.branchId, receiptNumber, patientId: input.patientId, invoiceId: inv.id, kind: "PAYMENT", mode: "INSURANCE", amountPaise: input.amount, reference: input.reference, counter: "INSURER", businessDate, idempotencyKey: input.idempotencyKey }, actor.id);
+    if (!(await r.billing.applyPayment(inv.id, input.amount))) throw new BlockedError("PAYMENT_ABOVE_DUE", "v.billing.aboveDue", "amount");
+    await r.audit.append(actor, { action: "payment.insurer", entity: "Invoice", entityId: inv.id, after: { amount: input.amount, receipt: receiptNumber } });
+    return payment;
   }
 
   // ---------- catalogue & tax settings ----------
@@ -231,7 +280,7 @@ export class BillingService {
     if (!inv) throw new NotFoundError("invoice");
     if (inv.status !== "DRAFT") throw new BlockedError("INVOICE_FINAL", "errors.immutable");
     if (inv.lines.length === 0) throw new BlockedError("EMPTY_BILL", "v.billing.empty");
-    const olderDues = await this.repos.billing.patientDues([inv.patientId], inv.id);
+    const olderDues = await this.patientDuesVia(this.repos.billing, null, [inv.patientId], inv.id);
     const acks = requireAcknowledged(olderDues > 0 ? [{ code: "UNPAID_OLDER_BILL", message: "w.billing.olderDues", params: { amount: formatPaise(olderDues) } }] : [], input.acknowledgedWarnings);
     return this.uow.run(async (r) => {
       const locked = await r.billing.lockInvoice(inv.id);
@@ -281,7 +330,8 @@ export class BillingService {
         const inv = await r.billing.lockInvoice(input.invoiceId);
         if (!inv || inv.patientId !== input.patientId) throw new NotFoundError("invoice");
         if (inv.status !== "FINAL") throw new BlockedError("INVOICE_NOT_FINAL", "v.billing.notFinal");
-        const due = dueOf(inv);
+        // The patient pays only the patient part; the insurer part waits for the claim.
+        const due = Math.max(0, dueOf(inv) - ((await this.insurerOutstanding(r, [inv.id])).get(inv.id) ?? 0));
         if (input.amount > due) {
           if (!input.asAdvance || input.mode === "ADVANCE") throw new BlockedError("PAYMENT_ABOVE_DUE", "v.billing.aboveDue", "amount", { due: formatPaise(due) });
           // Pay the due on the invoice and keep the rest as advance.
@@ -326,7 +376,9 @@ export class BillingService {
       if (input.invoiceId) {
         const inv = await r.billing.lockInvoice(input.invoiceId);
         if (!inv || inv.patientId !== input.patientId) throw new NotFoundError("invoice");
-        if (input.amount > inv.paidPaise - inv.refundedPaise) throw new BlockedError("REFUND_ABOVE_PAID", "v.billing.refundAbovePaid", "amount", { paid: formatPaise(inv.paidPaise - inv.refundedPaise) });
+        // Insurer money is not refunded to the patient.
+        const refundable = inv.paidPaise - inv.refundedPaise - (await r.billing.insurerPaid(inv.id));
+        if (input.amount > refundable) throw new BlockedError("REFUND_ABOVE_PAID", "v.billing.refundAbovePaid", "amount", { paid: formatPaise(Math.max(0, refundable)) });
         const refund = await r.billing.createRefund({ branchId: actor.branchId, number, patientId: input.patientId, invoiceId: inv.id, paymentId: null, mode: input.mode, amountPaise: input.amount, reference: input.reference ?? null, reason: input.reason, fromAdvance: false, counter: input.counter, businessDate, idempotencyKey: input.idempotencyKey }, actor.id);
         if (!(await r.billing.applyRefund(inv.id, input.amount))) throw new BlockedError("REFUND_ABOVE_PAID", "v.billing.refundAbovePaid", "amount");
         await r.audit.append(actor, { action: "invoice.refund", entity: "Invoice", entityId: inv.id, after: { amount: input.amount, number }, reason: input.reason });
@@ -389,7 +441,7 @@ export class BillingService {
   }
 
   patientDues(patientIds: string[]) {
-    return this.repos.billing.patientDues(patientIds);
+    return this.patientDuesVia(this.repos.billing, null, patientIds);
   }
 
   listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: IsoDate; cursor?: string; limit: number }) {

@@ -36,4 +36,26 @@ Every item here can be changed later without losing data.
 | 22 | Monitoring frequency | No fixed interval. Confirm if ICU entries are required hourly, with an alert when overdue. |
 | 23 | Emergency patient admitted from ER | The ER case closes as "Admitted" and a new IPD admission opens on the chosen bed. ER charges stay on the ER encounter (separate bill). Confirm if they should move to the IPD bill. |
 
+## Insurance / TPA
+
+| # | Question | Current behaviour |
+|---|----------|-------------------|
+| 24 | Which date must the policy cover? | The admission date for admitted patients; the visit date for OPD bills. |
+| 25 | How is the patient's share calculated? | Bill due minus what the insurer is still expected to pay (approved amount, or the claimed amount while undecided). The patient cannot pay the insurer's share at the counter (it can only be kept as advance). |
+| 26 | Shortfall after settlement | Claimed minus (received + TDS) is recorded as "disallowed" and automatically becomes the patient's due. |
+| 27 | TDS deducted by the insurer | Counted as paid on the bill (the hospital claims it from the tax department). Confirm with your accountant. |
+| 28 | Documents needed | Each insurer has its own list. The final bill is always needed; the signed discharge summary is needed for admissions. Documents are uploaded on the patient page and linked to the claim. |
+| 29 | Package rates / co-pay / room-rent limits | Not calculated automatically. Staff enter the claim amount. Confirm if package or co-pay rules must be built. |
+| 30 | Refunds on insured bills | A patient can be refunded only what the patient paid, never the insurer's money. |
+
+## Hospital services
+
+| # | Question | Current behaviour |
+|---|----------|-------------------|
+| 31 | Blood issue rules | Blocked: expired unit, crossmatch not compatible, unit not in stock. Warning (with reason): patient's recorded blood group differs from the unit. The software does not decide compatibility; the blood bank records it. |
+| 32 | Blood donors and testing | Only units and issue are recorded. Donor registration and screening tests are not built. Confirm if needed. |
+| 33 | Ambulance billing | A charge (if entered) is added when the trip is completed and a patient is linked. One vehicle can be on one trip at a time. |
+| 34 | Diet | One running diet order per admitted patient; the kitchen list shows the current order by bed. No meal-by-meal tracking. |
+| 35 | Equipment service alerts | A daily job (06:30 IST) marks equipment "due soon" 7 days before the date and "overdue" after it. Confirm the window and who should be told. |
+
 Write your answers in a copy of this file and share it. Nothing in this list is a legal opinion.

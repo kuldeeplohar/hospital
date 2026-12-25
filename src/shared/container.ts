@@ -63,6 +63,12 @@ import { EmergencyService } from "@/modules/emergency/services/emergency.service
 import { PrismaOtRepository } from "@/modules/ot/repositories/ot.prisma.repository";
 import type { OtRepository } from "@/modules/ot/repositories/ot.repository";
 import { OtService } from "@/modules/ot/services/ot.service";
+import { PrismaInsuranceRepository } from "@/modules/insurance/repositories/insurance.prisma.repository";
+import type { InsuranceRepository } from "@/modules/insurance/repositories/insurance.repository";
+import { InsuranceService } from "@/modules/insurance/services/insurance.service";
+import { PrismaStoreRepository } from "@/modules/store/repositories/store.prisma.repository";
+import type { StoreRepository } from "@/modules/store/repositories/store.repository";
+import { StoreService } from "@/modules/store/services/store.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -84,6 +90,8 @@ export interface TenantRepositories extends CoreRepositories {
   ipd: IpdRepository;
   emergency: EmergencyRepository;
   ot: OtRepository;
+  insurance: InsuranceRepository;
+  store: StoreRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -106,6 +114,8 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     ipd: new PrismaIpdRepository(db),
     emergency: new PrismaEmergencyRepository(db),
     ot: new PrismaOtRepository(db),
+    insurance: new PrismaInsuranceRepository(db),
+    store: new PrismaStoreRepository(db),
   };
 }
 
@@ -150,6 +160,8 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
   lab.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
   radiology.connectDelivery({ deliver: (tx, i) => notifiers.report(tx, i) });
   const ipd = new IpdService(repos, uow as never, billing, opd, patients, lab);
+  const insurance = new InsuranceService(repos, uow as never, billing, opd, patients);
+  billing.connectInsurance({ outstandingByInvoice: (tx, ids) => insurance.outstandingByInvoice(tx, ids) });
   return {
     repos,
     uow,
@@ -177,6 +189,8 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     leads: new LeadsService(repos, uow, messaging, settings),
     ipd,
     emergency: new EmergencyService(repos, uow as never, opd, patients, ipd, settings),
+    insurance,
+    store: new StoreService(repos, uow as never, billing, opd, patients),
     ot: new OtService(repos, uow as never, billing, opd, patients, schedule, settings),
   };
 }

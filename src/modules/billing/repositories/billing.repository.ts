@@ -50,6 +50,10 @@ export interface BillingRepository {
   applyCredit(invoiceId: string, amountPaise: number): Promise<boolean>;
   listInvoices(params: { patientId?: string; withDues?: boolean; businessDate?: string; cursor?: string; limit: number }): Promise<Page<InvoiceListItem>>;
   patientDues(patientIds: string[], excludeInvoiceId?: string): Promise<number>;
+  /** Final invoices with a due, per invoice (for splitting insurer and patient parts). */
+  invoiceDues(patientIds: string[], excludeInvoiceId?: string): Promise<{ id: string; due: number }[]>;
+  /** Sum of INSURANCE-mode payments on an invoice. */
+  insurerPaid(invoiceId: string): Promise<number>;
 
   createPayment(data: { branchId: string; receiptNumber: string; patientId: string; invoiceId: string | null; kind: Payment["kind"]; mode: PaymentMode; amountPaise: number; reference: string | null; counter: string; businessDate: string; idempotencyKey: string }, actorId: string): Promise<Payment>;
   paymentByKey(idempotencyKey: string): Promise<Payment | null>;

@@ -57,6 +57,11 @@ async function main() {
     const branch = await tenant.repos.branches.defaultBranch();
     const actor = { ...systemActor("demo-seed", branch.id), permissions: new Set<string>(["*"]) };
     const roles = await tenant.repos.roles.list();
+    // Demo clients only: keep system roles in step with the current defaults (new modules add permissions).
+    for (const role of DEFAULT_ROLES) {
+      const row = roles.find((r) => r.key === role.key);
+      if (row && row.isSystem && [...role.permissions].sort().join() !== [...row.permissions].sort().join()) await tenant.repos.roles.update(row.id, row.version, { permissions: [...role.permissions] });
+    }
     for (const role of DEFAULT_ROLES) {
       if (role.key === "owner") continue;
       const email = `${role.key}@${demo.slug}.test`;

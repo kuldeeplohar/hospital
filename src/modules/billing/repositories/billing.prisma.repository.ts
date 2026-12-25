@@ -193,6 +193,19 @@ export class PrismaBillingRepository implements BillingRepository {
     return r._sum.duePaise ?? 0;
   }
 
+  async invoiceDues(patientIds: string[], excludeInvoiceId?: string) {
+    const rows = await this.db.invoice.findMany({
+      where: { patientId: { in: patientIds }, status: "FINAL", duePaise: { gt: 0 }, ...(excludeInvoiceId ? { id: { not: excludeInvoiceId } } : {}) },
+      select: { id: true, duePaise: true },
+    });
+    return rows.map((r) => ({ id: r.id, due: r.duePaise }));
+  }
+
+  async insurerPaid(invoiceId: string) {
+    const r = await this.db.payment.aggregate({ where: { invoiceId, mode: "INSURANCE" }, _sum: { amountPaise: true } });
+    return r._sum.amountPaise ?? 0;
+  }
+
   async createPayment(data: Parameters<BillingRepository["createPayment"]>[0], actorId: string) {
     return toPayment(await this.db.payment.create({ data: { ...data, businessDate: dateToDb(data.businessDate), createdBy: actorId } }));
   }

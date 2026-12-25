@@ -1,0 +1,1 @@
+export const claimTone = (s: string) => (s === "SETTLED" ? "success" : s === "REJECTED" || s === "CANCELLED" ? "neutral" : s === "QUERY" ? "warning" : "info") as "success" | "neutral" | "warning" | "info";

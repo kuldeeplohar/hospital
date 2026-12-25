@@ -717,6 +717,7 @@ enum PaymentMode {
   CARD
   BANK
   ADVANCE
+  INSURANCE
 }
 
 enum PaymentKind {
@@ -1644,5 +1645,216 @@ model SurgeryConsumable {
   surgery        Surgery  @relation(fields: [surgeryId], references: [id])
 
   @@index([surgeryId])
+}
+
+
+// ---------- Phase 11: insurance / TPA ----------
+
+model Insurer {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @unique
+  kind         String   @default("INSURER")
+  requiredDocs String[] @default([])
+  active       Boolean  @default(true)
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model InsurancePolicy {
+  id               String   @id @default(uuid()) @db.Uuid
+  patientId        String   @db.Uuid
+  insurerId        String   @db.Uuid
+  tpaId            String?  @db.Uuid
+  policyNumber     String
+  memberId         String?
+  holderName       String
+  validFrom        DateTime @db.Date
+  validTo          DateTime @db.Date
+  sumInsuredPaise  Int?
+  active           Boolean  @default(true)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([insurerId, policyNumber, patientId])
+  @@index([patientId])
+}
+
+model PreAuth {
+  id             String    @id @default(uuid()) @db.Uuid
+  number         String    @unique
+  policyId       String    @db.Uuid
+  patientId      String    @db.Uuid
+  encounterId    String    @db.Uuid
+  admissionId    String?   @db.Uuid
+  requestedPaise Int
+  approvedPaise  Int?
+  status         String    @default("SUBMITTED")
+  insurerRef     String?
+  notes          String?
+  requestedAt    DateTime  @db.Timestamptz(3)
+  decidedAt      DateTime? @db.Timestamptz(3)
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  version        Int       @default(0)
+
+  @@index([patientId])
+  @@index([encounterId])
+}
+
+model Claim {
+  id              String    @id @default(uuid()) @db.Uuid
+  number          String    @unique
+  policyId        String    @db.Uuid
+  patientId       String    @db.Uuid
+  invoiceId       String    @db.Uuid
+  preAuthId       String?   @db.Uuid
+  claimedPaise    Int
+  approvedPaise   Int?
+  settledPaise    Int       @default(0)
+  tdsPaise        Int       @default(0)
+  disallowedPaise Int       @default(0)
+  status          String    @default("DRAFT")
+  insurerRef      String?
+  settlementRef   String?
+  submittedAt     DateTime? @db.Timestamptz(3)
+  settledAt       DateTime? @db.Timestamptz(3)
+  closeReason     String?
+  createdBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  version         Int       @default(0)
+
+  @@index([invoiceId])
+  @@index([patientId])
+  @@index([status])
+}
+
+model ClaimDocument {
+  id         String   @id @default(uuid()) @db.Uuid
+  claimId    String   @db.Uuid
+  kind       String
+  documentId String   @db.Uuid
+  createdBy  String
+  createdAt  DateTime @default(now())
+
+  @@unique([claimId, documentId])
+  @@index([claimId])
+}
+
+model ClaimQuery {
+  id          String    @id @default(uuid()) @db.Uuid
+  claimId     String    @db.Uuid
+  question    String
+  raisedAt    DateTime  @db.Timestamptz(3)
+  response    String?
+  respondedAt DateTime? @db.Timestamptz(3)
+  respondedBy String?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+
+  @@index([claimId])
+}
+
+// ---------- Phase 11: hospital services ----------
+
+model BloodUnit {
+  id          String    @id @default(uuid()) @db.Uuid
+  unitNumber  String    @unique
+  bloodGroup  String
+  component   String
+  volumeMl    Int?
+  source      String?
+  collectedOn DateTime  @db.Date
+  expiresOn   DateTime  @db.Date
+  status      String    @default("AVAILABLE")
+  patientId   String?   @db.Uuid
+  crossmatch  String?
+  issuedAt    DateTime? @db.Timestamptz(3)
+  issuedBy    String?
+  discardReason String?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  version     Int       @default(0)
+
+  @@index([status, bloodGroup, component])
+}
+
+model Ambulance {
+  id         String   @id @default(uuid()) @db.Uuid
+  regNumber  String   @unique
+  kind       String   @default("BLS")
+  active     Boolean  @default(true)
+  createdBy  String
+  createdAt  DateTime @default(now())
+}
+
+model AmbulanceTrip {
+  id           String    @id @default(uuid()) @db.Uuid
+  number       String    @unique
+  ambulanceId  String    @db.Uuid
+  patientId    String?   @db.Uuid
+  callerName   String?
+  callerPhone  String?
+  pickup       String
+  dropAt       String
+  driverName   String?
+  status       String    @default("DISPATCHED")
+  dispatchedAt DateTime  @db.Timestamptz(3)
+  completedAt  DateTime? @db.Timestamptz(3)
+  distanceKm   Decimal?  @db.Decimal(7, 1)
+  chargePaise  Int       @default(0)
+  chargeId     String?   @db.Uuid
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  version      Int       @default(0)
+
+  @@index([ambulanceId, status])
+}
+
+model DietOrder {
+  id          String    @id @default(uuid()) @db.Uuid
+  admissionId String    @db.Uuid
+  dietType    String
+  notes       String?
+  startAt     DateTime  @db.Timestamptz(3)
+  endAt       DateTime? @db.Timestamptz(3)
+  orderedBy   String
+  createdAt   DateTime  @default(now())
+
+  @@index([admissionId])
+}
+
+model Equipment {
+  id                  String    @id @default(uuid()) @db.Uuid
+  assetTag            String    @unique
+  name                String
+  location            String?
+  serviceIntervalDays Int
+  lastServiceOn       DateTime? @db.Date
+  nextServiceOn       DateTime  @db.Date
+  status              String    @default("OK")
+  active              Boolean   @default(true)
+  createdBy           String
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  version             Int       @default(0)
+}
+
+model EquipmentServiceLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  equipmentId String   @db.Uuid
+  servicedOn  DateTime @db.Date
+  vendor      String?
+  notes       String?
+  costPaise   Int      @default(0)
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([equipmentId, servicedOn])
 }
 

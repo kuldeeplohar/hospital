@@ -54,7 +54,8 @@
     "charactersLeft": "{count} अक्षर बाकी",
     "of": "में से",
     "none": "कोई नहीं",
-    "change": "बदलें"
+    "change": "बदलें",
+    "saved": "सेव हो गया।"
   },
   "brand": {
     "tagline": "क्लिनिक और अस्पताल के लिए आसान सॉफ़्टवेयर"
@@ -499,6 +500,38 @@
       "sameDoctor": "सर्जन और एनेस्थेटिस्ट अलग व्यक्ति होने चाहिए।",
       "signOutIncomplete": "पहले साइन-आउट चेकलिस्ट पूरी करें।",
       "surgeonBusy": "इस समय सर्जन का दूसरा ऑपरेशन है।"
+    },
+    "ins": {
+      "aboveBill": "कुल क्लेम फ़ाइनल बिल से ज़्यादा नहीं हो सकते। अभी अधिकतम: {max}।",
+      "approvedAboveClaim": "मंज़ूर राशि क्लेम से ज़्यादा नहीं हो सकती।",
+      "closed": "यह क्लेम बंद है।",
+      "documentAttached": "यह दस्तावेज़ पहले से जुड़ा है।",
+      "documentsMissing": "पहले ये दस्तावेज़ जोड़ें: {kinds}।",
+      "insurerExists": "यह बीमा कंपनी पहले से है।",
+      "insurerInactive": "यह बीमा कंपनी चालू नहीं है।",
+      "notApproved": "सिर्फ़ मंज़ूर क्लेम सेटल हो सकता है।",
+      "notDraft": "सिर्फ़ ड्राफ़्ट क्लेम भेजा जा सकता है।",
+      "notSubmitted": "क्लेम बीमा कंपनी के पास नहीं है।",
+      "policyExists": "यह पॉलिसी मरीज़ के लिए पहले से जुड़ी है।",
+      "policyExpired": "पॉलिसी {date} को मान्य नहीं है।",
+      "preAuthClosed": "यह प्री-ऑथ बंद है।",
+      "queryAnswered": "इस सवाल का जवाब पहले दिया जा चुका है।",
+      "settleAboveApproved": "मिली राशि और TDS मंज़ूर राशि से ज़्यादा नहीं हो सकते।",
+      "settleAboveDue": "यह बिल के बकाए ({due}) से ज़्यादा है।",
+      "validToBeforeFrom": "\"कब तक\" तारीख़ \"कब से\" के बाद होनी चाहिए।"
+    },
+    "store": {
+      "ambulanceBusy": "यह एम्बुलेंस पहले से ट्रिप पर है।",
+      "ambulanceExists": "यह गाड़ी पहले से जुड़ी है।",
+      "ambulanceInactive": "यह एम्बुलेंस सेवा में नहीं है।",
+      "assetExists": "यह एसेट टैग पहले से है।",
+      "expired": "यह यूनिट एक्सपायर हो चुकी है, नहीं दी जा सकती।",
+      "expiryBeforeCollection": "एक्सपायरी लेने की तारीख़ से पहले नहीं हो सकती।",
+      "notCompatible": "सिर्फ़ मैच क्रॉसमैच वाली यूनिट दी जा सकती है।",
+      "notInStock": "यह यूनिट स्टॉक में नहीं है।",
+      "serviceBeforeLast": "सर्विस की तारीख़ पिछली सर्विस से पहले नहीं हो सकती।",
+      "tripClosed": "यह ट्रिप पहले ही बंद है।",
+      "unitExists": "यह यूनिट नंबर पहले से है।"
     }
   },
   "errors": {
@@ -580,7 +613,8 @@
       "ID": "पहचान पत्र",
       "OTHER": "अन्य"
     },
-    "hospitalHistory": "इमरजेंसी, भर्ती और ऑपरेशन"
+    "hospitalHistory": "इमरजेंसी, भर्ती और ऑपरेशन",
+    "phone": "मोबाइल नंबर"
   },
   "doctor": {
     "title": "डॉक्टर और समय",
@@ -762,6 +796,12 @@
     },
     "ot": {
       "noConsent": "सहमति दर्ज नहीं है। सिर्फ़ इमरजेंसी में, कारण लिखकर आगे बढ़ें।"
+    },
+    "ins": {
+      "aboveApproved": "क्लेम मंज़ूर प्री-ऑथ ({approved}) से ज़्यादा है।"
+    },
+    "store": {
+      "groupDiffers": "मरीज़ का दर्ज ब्लड ग्रुप {patient} है; यह यूनिट {unit} है।"
     }
   },
   "rx": {
@@ -843,7 +883,8 @@
       "UPI": "UPI",
       "CARD": "कार्ड",
       "BANK": "बैंक ट्रांसफ़र",
-      "ADVANCE": "एडवांस से"
+      "ADVANCE": "एडवांस से",
+      "INSURANCE": "बीमा"
     },
     "reference": "रेफ़रेंस / UTR",
     "asAdvance": "ज़्यादा रकम एडवांस में रखें",
@@ -1291,6 +1332,176 @@
       "countsCorrect": "औज़ार, गॉज़ और सुई की गिनती सही",
       "specimenLabelled": "सैंपल पर लेबल लगा",
       "equipmentIssues": "उपकरण की समस्या दर्ज"
+    }
+  },
+  "ins": {
+    "addInsurer": "बीमा कंपनी / TPA जोड़ें",
+    "addInsurerFirst": "पहले बीमा कंपनी या TPA जोड़ें।",
+    "addPolicy": "पॉलिसी जोड़ें",
+    "amounts": "राशि",
+    "answer": "भेजा गया जवाब",
+    "approved": "मंज़ूर (₹)",
+    "attach": "जोड़ें",
+    "billDue": "बिल बाकी",
+    "cancelClaim": "क्लेम रद्द करें",
+    "claimAmount": "क्लेम राशि (₹)",
+    "claims": "क्लेम",
+    "createClaim": "क्लेम बनाएँ",
+    "decision": "बीमा कंपनी का फ़ैसला",
+    "docsComplete": "सभी ज़रूरी दस्तावेज़ जुड़ गए हैं।",
+    "document": "दस्तावेज़",
+    "documents": "दस्तावेज़",
+    "dueSplit": "कौन कितना देगा",
+    "hint": "मरीज़ और बीमा कंपनी का बकाया अलग रखा जाता है। सेटलमेंट के बाद कमी मरीज़ के बकाए में जुड़ती है।",
+    "holder": "पॉलिसी धारक",
+    "insurer": "बीमा कंपनी",
+    "insurerDue": "बीमा कंपनी देगी",
+    "insurerName": "नाम",
+    "insurerQuery": "बीमा कंपनी का सवाल",
+    "insurerRef": "बीमा रेफ़रेंस",
+    "insurers": "बीमा कंपनियाँ और TPA",
+    "memberId": "मेंबर / कार्ड ID",
+    "missing": "बाकी",
+    "noPolicy": "इस मरीज़ की कोई बीमा पॉलिसी नहीं है।",
+    "paidByInsurer": "बीमा कंपनी ने दिया",
+    "patientDue": "मरीज़ देगा",
+    "policy": "पॉलिसी",
+    "policyNumber": "पॉलिसी नंबर",
+    "preAuth": "प्री-ऑथराइज़ेशन",
+    "queries": "सवाल",
+    "recordQuery": "सवाल दर्ज करें",
+    "requestPreAuth": "प्री-ऑथ माँगें",
+    "requested": "माँगी गई राशि (₹)",
+    "requiredDocs": "इस कंपनी के ज़रूरी दस्तावेज़",
+    "settle": "सेटलमेंट दर्ज करें",
+    "settledAmount": "मिली राशि (₹)",
+    "shortfall": "कमी (मरीज़)",
+    "submit": "क्लेम भेजें",
+    "sumInsured": "बीमा राशि (₹)",
+    "tds": "TDS (₹)",
+    "tpa": "TPA",
+    "uploadOnPatient": "पहले मरीज़ के पेज पर दस्तावेज़ अपलोड करें।",
+    "utr": "UTR / चेक नंबर",
+    "validFrom": "कब से",
+    "validTo": "कब तक",
+    "status": {
+      "DRAFT": "ड्राफ़्ट",
+      "SUBMITTED": "भेजा",
+      "QUERY": "सवाल",
+      "APPROVED": "मंज़ूर",
+      "SETTLED": "सेटल",
+      "REJECTED": "नामंज़ूर",
+      "CANCELLED": "रद्द"
+    },
+    "paStatus": {
+      "SUBMITTED": "भेजा",
+      "QUERY": "सवाल",
+      "APPROVED": "मंज़ूर",
+      "PARTIAL": "आंशिक मंज़ूर",
+      "REJECTED": "नामंज़ूर",
+      "CANCELLED": "रद्द"
+    },
+    "kinds": {
+      "INSURER": "बीमा कंपनी",
+      "TPA": "TPA",
+      "GOVT_SCHEME": "सरकारी योजना",
+      "CORPORATE": "कॉर्पोरेट"
+    },
+    "docs": {
+      "POLICY_COPY": "पॉलिसी / कार्ड कॉपी",
+      "ID_PROOF": "पहचान पत्र",
+      "PRESCRIPTION": "पर्चा",
+      "LAB_REPORT": "लैब रिपोर्ट",
+      "RADIOLOGY_REPORT": "रेडियोलॉजी रिपोर्ट",
+      "DISCHARGE_SUMMARY": "डिस्चार्ज सारांश",
+      "FINAL_BILL": "फ़ाइनल बिल",
+      "PREAUTH_LETTER": "प्री-ऑथ पत्र",
+      "OTHER": "अन्य"
+    }
+  },
+  "store": {
+    "addAmbulance": "एम्बुलेंस जोड़ें",
+    "addEquipment": "उपकरण जोड़ें",
+    "addUnit": "ब्लड यूनिट जोड़ें",
+    "ambulance": "एम्बुलेंस",
+    "ambulances": "एम्बुलेंस",
+    "assetTag": "एसेट टैग",
+    "backInService": "फिर चालू",
+    "bloodBank": "ब्लड बैंक",
+    "caller": "कॉल करने वाले",
+    "collectedOn": "कब लिया",
+    "compatible": "मैच",
+    "complete": "ट्रिप पूरी",
+    "component": "कंपोनेंट",
+    "cost": "ख़र्च (₹)",
+    "crossmatch": "क्रॉसमैच",
+    "diet": "डाइट",
+    "dietType": "डाइट",
+    "discard": "नष्ट करें",
+    "discardReason": "नष्ट करने का कारण",
+    "dispatch": "एम्बुलेंस भेजें",
+    "distance": "किमी",
+    "driver": "ड्राइवर",
+    "drop": "कहाँ छोड़ना",
+    "equipment": "उपकरण सर्विस",
+    "equipmentName": "उपकरण",
+    "expired": "एक्सपायर",
+    "expiresOn": "एक्सपायरी",
+    "free": "खाली",
+    "incompatible": "मैच नहीं",
+    "interval": "हर कितने दिन सर्विस",
+    "issue": "मरीज़ को दें",
+    "kitchen": "किचन सूची (भर्ती मरीज़)",
+    "lastService": "पिछली सर्विस",
+    "location": "जगह",
+    "nextService": "अगली सर्विस",
+    "noDiet": "डाइट ऑर्डर नहीं",
+    "noFreeAmbulance": "अभी कोई एम्बुलेंस खाली नहीं।",
+    "noStock": "स्टॉक में इस्तेमाल लायक यूनिट नहीं।",
+    "onTrip": "ट्रिप पर",
+    "outOfOrder": "ख़राब दर्ज करें",
+    "pickup": "कहाँ से लेना",
+    "recordService": "सर्विस दर्ज करें",
+    "regNumber": "गाड़ी नंबर",
+    "servicedOn": "सर्विस की तारीख़",
+    "setDiet": "डाइट तय करें",
+    "source": "स्रोत / डोनर रेफ़",
+    "trips": "हाल की ट्रिप",
+    "unitNumber": "यूनिट नंबर",
+    "vendor": "वेंडर",
+    "volume": "मात्रा (ml)",
+    "components": {
+      "WB": "होल ब्लड",
+      "PRBC": "पैक्ड रेड सेल",
+      "FFP": "फ़्रेश फ़्रोज़न प्लाज़्मा",
+      "PLT": "प्लेटलेट्स",
+      "CRYO": "क्रायो"
+    },
+    "diets": {
+      "NORMAL": "सामान्य",
+      "SOFT": "नरम",
+      "LIQUID": "तरल",
+      "DIABETIC": "डायबिटिक",
+      "RENAL": "किडनी डाइट",
+      "LOW_SALT": "कम नमक",
+      "HIGH_PROTEIN": "ज़्यादा प्रोटीन",
+      "NBM": "मुँह से कुछ नहीं (NBM)"
+    },
+    "ambulanceKinds": {
+      "BLS": "बेसिक लाइफ़ सपोर्ट",
+      "ALS": "एडवांस लाइफ़ सपोर्ट",
+      "PATIENT_TRANSPORT": "मरीज़ ले जाने वाली"
+    },
+    "tripStatus": {
+      "DISPATCHED": "रास्ते में",
+      "COMPLETED": "पूरी",
+      "CANCELLED": "रद्द"
+    },
+    "eqStatus": {
+      "OK": "ठीक",
+      "SERVICE_DUE": "सर्विस जल्द",
+      "OVERDUE": "सर्विस बाकी",
+      "OUT_OF_ORDER": "ख़राब"
     }
   }
 }
