@@ -1,0 +1,274 @@
+// Control (platform) database. Holds clients, domains, modules, staff identities,
+// sessions and memberships. It must never hold patient data.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/control"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClientType {
+  SMALL_CLINIC
+  LARGE_CLINIC
+  HOSPITAL
+}
+
+enum ClientStatus {
+  ACTIVE
+  NOTICE
+  READ_ONLY
+  SUSPENDED
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  SUPPORT
+}
+
+enum MembershipStatus {
+  ACTIVE
+  DISABLED
+}
+
+// ---------- Better Auth tables (names and fields follow Better Auth) ----------
+
+model User {
+  id               String        @id
+  name             String
+  email            String        @unique
+  emailVerified    Boolean       @default(false)
+  image            String?
+  twoFactorEnabled Boolean?      @default(false)
+  platformRole     PlatformRole?
+  locale           String        @default("en")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  sessions    Session[]
+  accounts    Account[]
+  twoFactors  TwoFactor[]
+  memberships Membership[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ---------- Platform tables ----------
+
+model Client {
+  id                  String       @id @default(uuid()) @db.Uuid
+  slug                String       @unique
+  name                String
+  type                ClientType
+  status              ClientStatus @default(ACTIVE)
+  plan                String       @default("standard")
+  renewalDate         DateTime?    @db.Date
+  noticeDays          Int          @default(15)
+  // Tenant database connection, encrypted with ENCRYPTION_KEYS (versioned).
+  dbUrlEncrypted      String
+  dbName              String       @unique
+  schemaVersion       String?
+  settings            Json         @default("{}")
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  version             Int          @default(0)
+
+  domains        ClientDomain[]
+  modules        ClientModule[]
+  memberships    Membership[]
+  supportGrants  SupportAccessGrant[]
+  migrationRuns  TenantMigrationRun[]
+}
+
+model ClientDomain {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @db.Uuid
+  hostname  String   @unique
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+}
+
+model ClientModule {
+  clientId  String   @db.Uuid
+  moduleKey String
+  enabled   Boolean
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, moduleKey])
+}
+
+model Membership {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String
+  clientId  String           @db.Uuid
+  status    MembershipStatus @default(ACTIVE)
+  isOwner   Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client    Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientId])
+  @@index([clientId])
+}
+
+// Time-limited access for platform support staff, approved by the client.
+model SupportAccessGrant {
+  id               String    @id @default(uuid()) @db.Uuid
+  clientId         String    @db.Uuid
+  supportUserId    String
+  reason           String
+  requestedAt      DateTime  @default(now())
+  approvedByUserId String?
+  approvedAt       DateTime?
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  client           Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, supportUserId])
+}
+
+model SupportAccessLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  grantId       String?  @db.Uuid
+  clientId      String   @db.Uuid
+  supportUserId String
+  action        String
+  target        String?
+  ip            String?
+  createdAt     DateTime @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+// Append-only platform audit log (super admin actions). Trigger blocks UPDATE/DELETE.
+model PlatformAuditLog {
+  id        BigInt   @id @default(autoincrement())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  reason    String?
+  ip        String?
+  requestId String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model TenantMigrationRun {
+  id         String    @id @default(uuid()) @db.Uuid
+  clientId   String    @db.Uuid
+  migration  String
+  status     String
+  error      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, migration])
+}
+
+// Webhook routing: long random key -> client. Lets the webhook find a client
+// without trusting anything else in the request.
+model WebhookRoute {
+  key       String   @id
+  clientId  String   @db.Uuid
+  provider  String
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([clientId])
+}
+
+model TvDisplayToken {
+  token     String    @id
+  clientId  String    @db.Uuid
+  label     String
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([clientId])
+}

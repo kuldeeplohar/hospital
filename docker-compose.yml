@@ -1,0 +1,62 @@
+# Development stack for Windows (Docker Desktop), macOS and Linux.
+#   docker compose up -d db minio
+#   npm run setup:dev && npm run dev
+# or run everything in containers:
+#   docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: setu-dev
+      MINIO_ROOT_PASSWORD: setu-dev-secret
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+
+  migrate:
+    build: { context: ., target: worker }
+    env_file: .env
+    environment:
+      CONTROL_DATABASE_URL: postgresql://postgres:postgres@db:5432/setu_control
+      TENANT_DATABASE_ADMIN_URL: postgresql://postgres:postgres@db:5432/postgres
+    command: ["sh", "-c", "npm run control:migrate && npm run tenant:migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: { context: ., target: web }
+    env_file: .env
+    environment:
+      CONTROL_DATABASE_URL: postgresql://postgres:postgres@db:5432/setu_control
+      TENANT_DATABASE_ADMIN_URL: postgresql://postgres:postgres@db:5432/postgres
+      S3_ENDPOINT: http://minio:9000
+    ports: ["3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    build: { context: ., target: worker }
+    env_file: .env
+    environment:
+      CONTROL_DATABASE_URL: postgresql://postgres:postgres@db:5432/setu_control
+      TENANT_DATABASE_ADMIN_URL: postgresql://postgres:postgres@db:5432/postgres
+      S3_ENDPOINT: http://minio:9000
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  miniodata:

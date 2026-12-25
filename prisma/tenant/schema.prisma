@@ -1,0 +1,935 @@
+// Clinic (tenant) database. One separate database per client.
+// Constraints Prisma cannot express (exclusion constraints, append-only and
+// immutability triggers, check constraints, trigram indexes) live in raw SQL
+// inside the migration files.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/tenant"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// =====================================================================
+// Platform-in-tenant: branches, staff, roles, settings, audit, counters
+// =====================================================================
+
+model Branch {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  name      String
+  address   String?
+  phone     String?
+  gstin     String?
+  stateCode String?
+  isDefault Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departments Department[]
+}
+
+model Department {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  name      String
+  active    Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  branch    Branch   @relation(fields: [branchId], references: [id])
+
+  @@unique([branchId, name])
+}
+
+model Counter {
+  key   String
+  scope String
+  value Int    @default(0)
+
+  @@id([key, scope])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+}
+
+model Role {
+  id          String      @id @default(uuid()) @db.Uuid
+  key         String      @unique
+  name        String
+  permissions String[]
+  isSystem    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  version     Int         @default(0)
+  staff       StaffRole[]
+}
+
+model Staff {
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String      @unique
+  name         String
+  email        String
+  phone        String?
+  branchId     String      @db.Uuid
+  departmentId String?     @db.Uuid
+  active       Boolean     @default(true)
+  createdBy    String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  version      Int         @default(0)
+  roles        StaffRole[]
+}
+
+model StaffRole {
+  staffId String @db.Uuid
+  roleId  String @db.Uuid
+  staff   Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  role    Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, roleId])
+}
+
+// Append-only. UPDATE and DELETE are blocked by a trigger.
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  reason    String?
+  ip        String?
+  requestId String?
+  branchId  String?  @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+}
+
+model IdempotencyKey {
+  scope     String
+  key       String
+  actorId   String?
+  result    Json?
+  createdAt DateTime @default(now())
+
+  @@id([scope, key])
+}
+
+// =====================================================================
+// Patients
+// =====================================================================
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  NOT_STATED
+}
+
+enum AllergySeverity {
+  MILD
+  MODERATE
+  SEVERE
+  UNKNOWN
+}
+
+model Patient {
+  id                 String           @id @default(uuid()) @db.Uuid
+  branchId           String           @db.Uuid
+  uhid               String           @unique
+  name               String
+  nameSearch         String
+  gender             Gender           @default(NOT_STATED)
+  dob                DateTime?        @db.Date
+  dobEstimated       Boolean          @default(false)
+  phone              String?
+  phoneMissingReason String?
+  email              String?
+  address            String?
+  city               String?
+  pincode            String?
+  bloodGroup         String?
+  abhaNumber         String?
+  guardianName       String?
+  guardianRelation   String?
+  familyGroupId      String?          @db.Uuid
+  familyRelation     String?
+  photoKey           String?
+  isUnknown          Boolean          @default(false)
+  notes              String?
+  mergedIntoId       String?          @db.Uuid
+  active             Boolean          @default(true)
+  createdBy          String
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  version            Int              @default(0)
+
+  allergies    PatientAllergy[]
+  documents    PatientDocument[]
+  appointments Appointment[]
+
+  @@index([phone])
+  @@index([familyGroupId])
+  @@index([createdAt])
+}
+
+model PatientAllergy {
+  id        String          @id @default(uuid()) @db.Uuid
+  branchId  String          @db.Uuid
+  patientId String          @db.Uuid
+  allergen  String
+  reaction  String?
+  severity  AllergySeverity @default(UNKNOWN)
+  active    Boolean         @default(true)
+  createdBy String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  patient   Patient         @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+}
+
+model PatientDocument {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  patientId String   @db.Uuid
+  kind      String
+  fileKey   String
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  patient   Patient  @relation(fields: [patientId], references: [id])
+
+  @@index([patientId])
+}
+
+model PatientMerge {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  sourceId  String   @db.Uuid
+  targetId  String   @db.Uuid
+  reason    String
+  snapshot  Json
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// =====================================================================
+// Doctor schedule
+// =====================================================================
+
+model Doctor {
+  id                     String   @id @default(uuid()) @db.Uuid
+  branchId               String   @db.Uuid
+  staffId                String?  @unique @db.Uuid
+  departmentId           String?  @db.Uuid
+  name                   String
+  qualification          String?
+  specialization         String?
+  registrationNo         String?
+  room                   String?
+  bio                    String?
+  photoKey               String?
+  consultationFeePaise   Int      @default(0)
+  followUpFeePaise       Int      @default(0)
+  defaultSlotMinutes     Int      @default(15)
+  bookingWindowDays      Int      @default(30)
+  showOnWebsite          Boolean  @default(true)
+  active                 Boolean  @default(true)
+  createdBy              String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  version                Int      @default(0)
+
+  schedules    DoctorSchedule[]
+  leaves       DoctorLeave[]
+  appointments Appointment[]
+}
+
+model DoctorSchedule {
+  id            String    @id @default(uuid()) @db.Uuid
+  branchId      String    @db.Uuid
+  doctorId      String    @db.Uuid
+  weekday       Int
+  startMinute   Int
+  endMinute     Int
+  slotMinutes   Int
+  breaks        Json      @default("[]")
+  active        Boolean   @default(true)
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  doctor        Doctor    @relation(fields: [doctorId], references: [id])
+
+  @@index([doctorId, weekday])
+}
+
+model DoctorLeave {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  doctorId  String   @db.Uuid
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+
+  @@index([doctorId, startDate])
+}
+
+model Holiday {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  date      DateTime @db.Date
+  name      String
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([branchId, date])
+}
+
+// =====================================================================
+// Appointments, encounters, OPD queue, vitals
+// =====================================================================
+
+enum AppointmentStatus {
+  HELD
+  BOOKED
+  CONFIRMED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED
+}
+
+enum AppointmentSource {
+  WHATSAPP
+  WEBSITE
+  PHONE
+  WALK_IN
+  RECEPTION
+}
+
+model Appointment {
+  id                String            @id @default(uuid()) @db.Uuid
+  branchId          String            @db.Uuid
+  patientId         String?           @db.Uuid
+  doctorId          String            @db.Uuid
+  startAt           DateTime          @db.Timestamptz(3)
+  endAt             DateTime          @db.Timestamptz(3)
+  businessDate      DateTime          @db.Date
+  status            AppointmentStatus
+  source            AppointmentSource
+  holdToken         String?
+  holdExpiresAt     DateTime?         @db.Timestamptz(3)
+  reason            String?
+  cancelReason      String?
+  rescheduledFromId String?           @db.Uuid
+  encounterId       String?           @db.Uuid
+  createdBy         String
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  version           Int               @default(0)
+  patient           Patient?          @relation(fields: [patientId], references: [id])
+  doctor            Doctor            @relation(fields: [doctorId], references: [id])
+  events            AppointmentEvent[]
+
+  @@index([doctorId, businessDate])
+  @@index([patientId])
+  @@index([status, holdExpiresAt])
+}
+
+model AppointmentEvent {
+  id            String      @id @default(uuid()) @db.Uuid
+  appointmentId String      @db.Uuid
+  fromStatus    String?
+  toStatus      String
+  reason        String?
+  actorId       String
+  createdAt     DateTime    @default(now())
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([appointmentId])
+}
+
+enum EncounterType {
+  OPD
+  IPD
+  EMERGENCY
+}
+
+enum EncounterStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+model Encounter {
+  id            String          @id @default(uuid()) @db.Uuid
+  branchId      String          @db.Uuid
+  patientId     String          @db.Uuid
+  doctorId      String?         @db.Uuid
+  appointmentId String?         @unique @db.Uuid
+  type          EncounterType   @default(OPD)
+  status        EncounterStatus @default(OPEN)
+  businessDate  DateTime        @db.Date
+  closedAt      DateTime?
+  createdBy     String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([patientId])
+  @@index([businessDate])
+}
+
+enum TokenStatus {
+  WAITING
+  CALLED
+  IN_CONSULTATION
+  DONE
+  SKIPPED
+  CANCELLED
+}
+
+enum TokenPriority {
+  NORMAL
+  EMERGENCY
+}
+
+model QueueToken {
+  id            String        @id @default(uuid()) @db.Uuid
+  branchId      String        @db.Uuid
+  doctorId      String        @db.Uuid
+  businessDate  DateTime      @db.Date
+  number        Int
+  label         String
+  patientId     String        @db.Uuid
+  appointmentId String?       @unique @db.Uuid
+  encounterId   String        @db.Uuid
+  status        TokenStatus   @default(WAITING)
+  priority      TokenPriority @default(NORMAL)
+  room          String?
+  calledAt      DateTime?
+  completedAt   DateTime?
+  createdBy     String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  version       Int           @default(0)
+
+  @@unique([branchId, doctorId, businessDate, number])
+  @@index([branchId, businessDate, status])
+}
+
+model Vitals {
+  id            String   @id @default(uuid()) @db.Uuid
+  branchId      String   @db.Uuid
+  patientId     String   @db.Uuid
+  encounterId   String?  @db.Uuid
+  recordedAt    DateTime @db.Timestamptz(3)
+  heightCm      Decimal? @db.Decimal(5, 1)
+  weightKg      Decimal? @db.Decimal(5, 1)
+  temperatureC  Decimal? @db.Decimal(4, 1)
+  pulse         Int?
+  respRate      Int?
+  systolic      Int?
+  diastolic     Int?
+  spo2          Int?
+  bloodSugar    Int?
+  painScore     Int?
+  warningNotes  Json?
+  createdBy     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([patientId, recordedAt])
+}
+
+// =====================================================================
+// Prescriptions, templates, certificates
+// =====================================================================
+
+enum PrescriptionStatus {
+  DRAFT
+  SIGNED
+}
+
+model Prescription {
+  id                String             @id @default(uuid()) @db.Uuid
+  branchId          String             @db.Uuid
+  encounterId       String             @db.Uuid
+  patientId         String             @db.Uuid
+  doctorId          String             @db.Uuid
+  status            PrescriptionStatus @default(DRAFT)
+  versionNo         Int                @default(1)
+  previousVersionId String?            @unique @db.Uuid
+  supersededAt      DateTime?
+  amendmentReason   String?
+  complaints        String?
+  findings          String?
+  diagnosis         String?
+  advice            String?
+  clinicalNotes     String?
+  followUpDate      DateTime?          @db.Date
+  signedAt          DateTime?
+  signedBy          String?
+  createdBy         String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  version           Int                @default(0)
+  items             PrescriptionItem[]
+  labOrders         PrescriptionLabOrder[]
+
+  @@index([patientId, createdAt])
+  @@index([encounterId])
+}
+
+model PrescriptionItem {
+  id                    String       @id @default(uuid()) @db.Uuid
+  prescriptionId        String       @db.Uuid
+  sortOrder             Int
+  medicineName          String
+  dose                  String
+  frequency             String
+  durationDays          Int
+  route                 String?
+  instructions          String?
+  allergyOverrideReason String?
+  warningReasons        Json?
+  prescription          Prescription @relation(fields: [prescriptionId], references: [id])
+
+  @@index([prescriptionId])
+}
+
+model PrescriptionLabOrder {
+  id             String       @id @default(uuid()) @db.Uuid
+  prescriptionId String       @db.Uuid
+  testName       String
+  notes          String?
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id])
+
+  @@index([prescriptionId])
+}
+
+model MedicineTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  doctorId  String?  @db.Uuid
+  name      String
+  items     Json
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+
+  @@index([doctorId])
+}
+
+enum CertificateKind {
+  FITNESS
+  MEDICAL_LEAVE
+  OTHER
+}
+
+model Certificate {
+  id          String          @id @default(uuid()) @db.Uuid
+  branchId    String          @db.Uuid
+  number      String          @unique
+  patientId   String          @db.Uuid
+  encounterId String?         @db.Uuid
+  doctorId    String          @db.Uuid
+  kind        CertificateKind
+  body        String
+  fromDate    DateTime?       @db.Date
+  toDate      DateTime?       @db.Date
+  signedAt    DateTime
+  createdBy   String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([patientId])
+}
+
+// =====================================================================
+// Billing
+// =====================================================================
+
+model TaxRate {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  rateBp    Int
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ChargeCategory {
+  CONSULTATION
+  PROCEDURE
+  LAB
+  RADIOLOGY
+  PHARMACY
+  OT
+  BED
+  NURSING
+  OTHER
+}
+
+model ServiceItem {
+  id           String         @id @default(uuid()) @db.Uuid
+  code         String         @unique
+  name         String
+  category     ChargeCategory
+  pricePaise   Int
+  hsnSac       String?
+  taxRateId    String?        @db.Uuid
+  taxExempt    Boolean        @default(true)
+  active       Boolean        @default(true)
+  createdBy    String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  version      Int            @default(0)
+}
+
+enum ChargeStatus {
+  PENDING
+  BILLED
+  CANCELLED
+}
+
+model Charge {
+  id             String         @id @default(uuid()) @db.Uuid
+  branchId       String         @db.Uuid
+  encounterId    String         @db.Uuid
+  patientId      String         @db.Uuid
+  serviceItemId  String?        @db.Uuid
+  category       ChargeCategory
+  description    String
+  hsnSac         String?
+  quantity       Int
+  unitPricePaise Int
+  taxRateBp      Int            @default(0)
+  sourceType     String
+  sourceId       String?
+  invoiceId      String?        @db.Uuid
+  status         ChargeStatus   @default(PENDING)
+  createdBy      String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([sourceType, sourceId])
+  @@index([encounterId, status])
+  @@index([patientId, status])
+}
+
+enum InvoiceStatus {
+  DRAFT
+  FINAL
+  CANCELLED
+}
+
+model Invoice {
+  id              String        @id @default(uuid()) @db.Uuid
+  branchId        String        @db.Uuid
+  number          String?       @unique
+  patientId       String        @db.Uuid
+  encounterId     String?       @db.Uuid
+  status          InvoiceStatus @default(DRAFT)
+  subtotalPaise   Int           @default(0)
+  discountPaise   Int           @default(0)
+  taxPaise        Int           @default(0)
+  totalPaise      Int           @default(0)
+  paidPaise       Int           @default(0)
+  refundedPaise   Int           @default(0)
+  creditedPaise   Int           @default(0)
+  duePaise        Int           @default(0)
+  discountReason  String?
+  buyerGstin      String?
+  placeOfSupply   String?
+  notes           String?
+  finalizedAt     DateTime?
+  finalizedBy     String?
+  businessDate    DateTime      @db.Date
+  createdBy       String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  version         Int           @default(0)
+  lines           InvoiceLine[]
+  payments        Payment[]
+
+  @@index([patientId, status])
+  @@index([businessDate])
+}
+
+model InvoiceLine {
+  id                String         @id @default(uuid()) @db.Uuid
+  invoiceId         String         @db.Uuid
+  chargeId          String?        @unique @db.Uuid
+  sortOrder         Int
+  category          ChargeCategory
+  description       String
+  hsnSac            String?
+  quantity          Int
+  unitPricePaise    Int
+  grossPaise        Int
+  discountPaise     Int
+  taxableValuePaise Int
+  taxRateBp         Int
+  cgstPaise         Int
+  sgstPaise         Int
+  igstPaise         Int
+  totalPaise        Int
+  invoice           Invoice        @relation(fields: [invoiceId], references: [id])
+
+  @@index([invoiceId])
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK
+  ADVANCE
+}
+
+enum PaymentKind {
+  PAYMENT
+  ADVANCE
+}
+
+model Payment {
+  id             String      @id @default(uuid()) @db.Uuid
+  branchId       String      @db.Uuid
+  receiptNumber  String      @unique
+  patientId      String      @db.Uuid
+  invoiceId      String?     @db.Uuid
+  kind           PaymentKind
+  mode           PaymentMode
+  amountPaise    Int
+  reference      String?
+  counter        String      @default("MAIN")
+  businessDate   DateTime    @db.Date
+  idempotencyKey String      @unique
+  createdBy      String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  invoice        Invoice?    @relation(fields: [invoiceId], references: [id])
+
+  @@index([patientId])
+  @@index([businessDate, counter])
+}
+
+model Refund {
+  id             String      @id @default(uuid()) @db.Uuid
+  branchId       String      @db.Uuid
+  number         String      @unique
+  patientId      String      @db.Uuid
+  invoiceId      String?     @db.Uuid
+  paymentId      String?     @db.Uuid
+  mode           PaymentMode
+  amountPaise    Int
+  reference      String?
+  reason         String
+  fromAdvance    Boolean     @default(false)
+  counter        String      @default("MAIN")
+  businessDate   DateTime    @db.Date
+  idempotencyKey String      @unique
+  createdBy      String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([patientId])
+  @@index([businessDate, counter])
+}
+
+model CreditNote {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  number      String   @unique
+  invoiceId   String   @db.Uuid
+  amountPaise Int
+  reason      String
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([invoiceId])
+}
+
+model CashClosing {
+  id               String   @id @default(uuid()) @db.Uuid
+  branchId         String   @db.Uuid
+  counter          String
+  businessDate     DateTime @db.Date
+  systemCashPaise  Int
+  countedCashPaise Int
+  differencePaise  Int
+  reason           String?
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([branchId, counter, businessDate])
+}
+
+// =====================================================================
+// WhatsApp, consent, outbox
+// =====================================================================
+
+enum ConsentKind {
+  ESSENTIAL_MESSAGES
+  MARKETING
+  DATA_PROCESSING
+}
+
+model Consent {
+  id          String      @id @default(uuid()) @db.Uuid
+  branchId    String      @db.Uuid
+  patientId   String?     @db.Uuid
+  phone       String?
+  kind        ConsentKind
+  granted     Boolean
+  textVersion String
+  source      String
+  createdBy   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([phone, kind, createdAt])
+  @@index([patientId, kind])
+}
+
+model MessageOptOut {
+  phone     String   @id
+  source    String
+  createdAt DateTime @default(now())
+}
+
+enum OutboxStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model OutboxMessage {
+  id                String       @id @default(uuid()) @db.Uuid
+  branchId          String?      @db.Uuid
+  channel           String       @default("WHATSAPP")
+  kind              String
+  toPhone           String
+  patientId         String?      @db.Uuid
+  templateKey       String?
+  payload           Json
+  essential         Boolean      @default(true)
+  status            OutboxStatus @default(PENDING)
+  attempts          Int          @default(0)
+  nextAttemptAt     DateTime     @default(now())
+  lastErrorCode     String?
+  providerMessageId String?
+  dedupeKey         String       @unique
+  lockedUntil       DateTime?
+  sentAt            DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([status, nextAttemptAt])
+}
+
+model InboundMessage {
+  id              String    @id @default(uuid()) @db.Uuid
+  providerEventId String    @unique
+  fromPhone       String
+  kind            String
+  payload         Json?
+  status          String    @default("RECEIVED")
+  rejectReason    String?
+  receivedAt      DateTime  @default(now())
+  processedAt     DateTime?
+
+  @@index([status, receivedAt])
+}
+
+model Conversation {
+  id             String    @id @default(uuid()) @db.Uuid
+  phone          String    @unique
+  step           String
+  language       String    @default("en")
+  data           Json      @default("{}")
+  invalidCount   Int       @default(0)
+  humanTakeover  Boolean   @default(false)
+  lastInboundAt  DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  version        Int       @default(0)
+}
+
+model DocumentLink {
+  id          String    @id @default(uuid()) @db.Uuid
+  tokenHash   String    @unique
+  patientId   String    @db.Uuid
+  fileKey     String
+  fileName    String
+  requiresDob Boolean   @default(true)
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+}
+
+model DataRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  patientId   String   @db.Uuid
+  kind        String
+  status      String   @default("OPEN")
+  details     String?
+  resolution  String?
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ImportBatch {
+  id         String   @id @default(uuid()) @db.Uuid
+  kind       String
+  fileHash   String
+  rowCount   Int
+  status     String
+  createdIds String[]
+  createdBy  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([kind, fileHash])
+}

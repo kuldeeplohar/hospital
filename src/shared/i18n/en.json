@@ -1,0 +1,110 @@
+{
+  "common": {
+    "save": "Save", "saving": "Saving…", "cancel": "Cancel", "close": "Close", "search": "Search", "next": "Next", "previous": "Previous",
+    "loadMore": "Load more", "loading": "Loading…", "edit": "Edit", "add": "Add", "create": "Create", "delete": "Delete", "confirm": "Confirm",
+    "yes": "Yes", "no": "No", "back": "Back", "actions": "Actions", "status": "Status", "name": "Name", "phone": "Mobile number", "email": "Email",
+    "date": "Date", "time": "Time", "reason": "Reason", "notes": "Notes", "optional": "optional", "required": "required", "print": "Print",
+    "download": "Download", "signOut": "Sign out", "language": "Language", "english": "English", "hindi": "हिन्दी", "all": "All",
+    "active": "Active", "inactive": "Inactive", "enabled": "On", "disabled": "Off", "today": "Today", "total": "Total", "amount": "Amount",
+    "submit": "Submit", "continue": "Continue", "done": "Done", "retry": "Try again", "copy": "Copy", "copied": "Copied", "view": "View",
+    "skipToContent": "Skip to main content", "menu": "Menu", "charactersLeft": "{count} characters left", "of": "of", "none": "None"
+  },
+  "brand": { "tagline": "Simple software for clinics and hospitals" },
+  "states": {
+    "emptyTitle": "Nothing here yet", "emptyBody": "When records are added they will appear here.",
+    "errorTitle": "Something went wrong", "errorBody": "Please try again. If it keeps happening, share this code with support: {requestId}",
+    "forbiddenTitle": "You don't have permission", "forbiddenBody": "Ask your clinic owner or admin to give you access.",
+    "moduleOffTitle": "This feature is switched off", "moduleOffBody": "This feature is not active for your clinic. Contact support to switch it on.",
+    "offlineTitle": "You are offline", "offlineBody": "Check the internet connection. Your typed data is kept on this screen.",
+    "readOnlyTitle": "Read-only mode", "readOnlyBody": "Your plan has expired, so changes are paused. You can still view and export all data.",
+    "noticeBanner": "Your plan expired. Changes will pause in {days} days. Viewing and export will always work.",
+    "noTenantTitle": "Clinic not found", "noTenantBody": "This address is not linked to any clinic.",
+    "notFoundTitle": "Page not found", "notFoundBody": "The page you asked for does not exist."
+  },
+  "auth": {
+    "signInTitle": "Sign in", "signInSubtitle": "Staff sign-in for {clinic}", "password": "Password", "signIn": "Sign in",
+    "signingIn": "Signing in…", "invalidCredentials": "Email or password is wrong.", "twoFactorTitle": "Two-step verification",
+    "twoFactorCode": "6-digit code from your authenticator app", "verify": "Verify", "invalidCode": "The code is wrong or expired.",
+    "setupTwoFactorTitle": "Turn on two-step verification", "setupTwoFactorBody": "Your role needs two-step verification. Scan this in an authenticator app (Google Authenticator, Microsoft Authenticator), then enter the 6-digit code.",
+    "currentPasswordToStart": "Enter your password to start", "start": "Start setup", "secretKey": "Setup key", "backupCodes": "Backup codes",
+    "backupCodesHelp": "Save these codes somewhere safe. Each one works once if you lose your phone.", "twoFactorOn": "Two-step verification is on.",
+    "sessionsTitle": "Signed-in devices", "thisDevice": "This device", "signOutDevice": "Sign out", "signOutOthers": "Sign out all other devices",
+    "lockedTitle": "Screen locked", "lockedBody": "You were signed out after a period of no activity. Please sign in again.",
+    "changePassword": "Change password", "currentPassword": "Current password", "newPassword": "New password", "passwordChanged": "Password changed.",
+    "accountTitle": "My account", "lastActive": "Last active", "rateLimited": "Too many tries. Please wait a minute."
+  },
+  "menu": {
+    "dashboard": "Dashboard", "reception": "Reception", "patients": "Patients", "appointments": "Appointments", "doctors": "Doctors & schedule",
+    "opd": "OPD queue", "consult": "Consultation", "billing": "Billing", "cashClosing": "Cash closing", "whatsapp": "WhatsApp", "website": "Website",
+    "reports": "Reports", "pharmacy": "Pharmacy", "lab": "Laboratory", "radiology": "Radiology", "hr": "Staff & HR", "accounts": "Accounts",
+    "leads": "Leads", "ipd": "IPD & beds", "nursing": "Nursing", "emergency": "Emergency & ICU", "ot": "Operation theatre", "insurance": "Insurance / TPA",
+    "store": "Store & services", "branches": "Branches", "settings": "Settings", "audit": "Audit log", "staff": "Staff accounts", "roles": "Roles",
+    "account": "My account", "clients": "Clients", "platformAudit": "Platform audit", "platformStaff": "Platform staff"
+  },
+  "modules": {
+    "auth": "Login and roles", "patients": "Patients", "appointments": "Appointments", "schedule": "Doctor schedule", "opd": "OPD and tokens",
+    "prescriptions": "Prescriptions", "billing": "Billing", "whatsapp": "WhatsApp", "website": "Clinic website", "reports": "Reports",
+    "pharmacy": "Pharmacy", "lab": "Laboratory", "radiology": "Radiology", "staff": "Staff", "accounts": "Accounts", "leads": "Leads and marketing",
+    "ipd": "IPD", "nursing": "Nursing", "emergency": "Emergency and ICU", "ot": "Operation theatre", "insurance": "Insurance/TPA",
+    "store": "Store and services", "extensions": "Extensions", "platform": "Platform"
+  },
+  "clientTypes": { "SMALL_CLINIC": "Small clinic", "LARGE_CLINIC": "Large clinic", "HOSPITAL": "Hospital" },
+  "admin": {
+    "title": "Super admin", "clients": "Clients", "newClient": "New client", "slug": "Short name (used in web address)", "type": "Client type",
+    "renewalDate": "Renewal date", "ownerName": "Owner name", "ownerEmail": "Owner email", "ownerPassword": "Owner first password",
+    "modules": "Modules", "plan": "Plan", "noticeDays": "Notice days after expiry", "clientStatus": "Status", "created": "Client created.",
+    "moduleSaved": "Module switch saved.", "openClinic": "Open clinic site", "domains": "Web addresses", "accessMode": "Access",
+    "typeChangeNote": "Changing the type resets module switches to the new type's defaults. No data is deleted.",
+    "supportGrants": "Support access", "requestSupport": "Request support access", "noPatientAccess": "Super admin cannot open patient records without time-limited access approved by the client."
+  },
+  "access": { "FULL": "Full access", "NOTICE": "Notice period", "READ_ONLY": "Read-only" },
+  "status": { "ACTIVE": "Active", "NOTICE": "Notice", "READ_ONLY": "Read-only", "SUSPENDED": "Suspended" },
+  "settings": {
+    "title": "Settings", "clinicProfile": "Clinic profile", "displayName": "Clinic name", "address": "Address", "mapUrl": "Map link",
+    "timings": "Clinic timings", "gstin": "GSTIN", "stateCode": "State code (2 digits)", "saved": "Saved.", "clinicalRanges": "Vitals warning ranges",
+    "clinicalRangesHelp": "These ranges only show warnings. They must be approved by your clinic's doctor.", "approvedBy": "Approved by doctor",
+    "billing": "Billing settings", "staffTitle": "Staff accounts", "addStaff": "Add staff", "roles": "Roles", "permissions": "Permissions",
+    "newRole": "New role", "audit": "Audit log", "auditWhat": "What", "auditWho": "Who", "auditWhen": "When", "support": "Support access requests",
+    "approve": "Approve", "revoke": "Revoke", "hours": "Hours", "export": "Export all data", "exportHelp": "Download all your clinic data as a ZIP of JSON files. Export always works, even in read-only mode.",
+    "displays": "TV displays", "newDisplay": "New TV display link", "displayLabel": "Screen name", "dataRequests": "Patient data requests",
+    "language": "Language"
+  },
+  "v": {
+    "required": "This is required", "invalid": "This value is not valid", "tooLong": "This is too long", "unknownField": "Unknown field",
+    "number": "Enter a number", "integer": "Enter a whole number", "min": "Value is too small", "max": "Value is too large",
+    "decimalPlaces": "Too many decimal places", "amount": "Enter a valid amount, like 250 or 250.50", "amountMin": "Amount is too small",
+    "amountMax": "Amount is too large", "invalidId": "Invalid selection", "idempotencyKey": "Please refresh and try again",
+    "name": { "tooShort": "Name must have at least 2 letters", "tooLong": "Name can have at most 100 characters", "characters": "Use only letters, spaces, dot, hyphen or apostrophe", "needsLetters": "Name cannot be only numbers" },
+    "mobile": { "invalid": "Enter a 10-digit mobile number starting with 6, 7, 8 or 9" },
+    "email": { "invalid": "Enter a valid email address" },
+    "date": { "invalid": "Enter a valid date", "past": "Date cannot be in the past" },
+    "dob": { "future": "Date of birth cannot be in the future", "tooOld": "Age cannot be more than 120 years" },
+    "gender": { "invalid": "Choose a gender" },
+    "pincode": { "invalid": "Enter a 6-digit PIN code that does not start with 0" },
+    "gstin": { "format": "GSTIN must be 15 characters, like 27ABCDE1234F1Z5", "checkDigit": "GSTIN check digit is wrong. Please check the number." },
+    "pan": { "invalid": "PAN must look like ABCDE1234F" },
+    "ifsc": { "invalid": "IFSC must look like SBIN0001234" },
+    "abha": { "invalid": "ABHA number must have 14 digits" },
+    "password": { "tooShort": "Password must have at least 12 characters", "tooLong": "Password is too long", "common": "This password is too common. Choose another." },
+    "reason": { "required": "Write a reason (at least 3 characters)" },
+    "time": { "invalid": "Enter time as HH:MM" },
+    "slug": { "_": "Use small letters, numbers and hyphens (2–41 characters)", "reserved": "This short name is reserved", "taken": "This short name is already used" },
+    "roles": { "required": "Choose at least one role", "unknown": "Unknown role" },
+    "permissions": { "unknown": "Unknown permission" },
+    "role": { "ownerLocked": "The owner role cannot be changed", "cannotGrantOwner": "Only an owner can give the owner role", "cannotGrantMore": "You cannot give permissions you do not have" },
+    "staff": { "exists": "This person is already staff here", "lastOwner": "At least one active owner is required", "selfDeactivate": "You cannot switch off your own account" },
+    "module": { "alwaysOn": "This module is always on", "needs": "Switch on first: {modules}", "usedBy": "Switch off first: {modules}" },
+    "support": { "hours": "Choose 1 to 72 hours" },
+    "range": { "order": "Minimum must be less than maximum" },
+    "stateCode": "Enter the 2-digit state code", "prefix": "Use capital letters, numbers, / or -"
+  },
+  "errors": {
+    "validation": "Please fix the highlighted fields.", "warningsRequireReason": "Please confirm the warnings with a reason.",
+    "notFound": "Record not found.", "forbidden": "You don't have permission to do this.", "unauthenticated": "Please sign in again.",
+    "moduleDisabled": "This feature is switched off for your clinic.", "readOnly": "Changes are paused (read-only mode). You can still view and export.",
+    "conflict": "This record changed. Please reload and try again.", "staleVersion": "Someone else saved this record first. Reload to see the latest version.",
+    "rateLimited": "Too many requests. Please wait a minute.", "internal": "Something went wrong. Please try again.",
+    "immutable": "This record is final and cannot be changed. Create an amendment or credit note instead.",
+    "twoFactorRequired": "Turn on two-step verification to continue.", "noTenant": "Clinic not found for this address."
+  }
+}
