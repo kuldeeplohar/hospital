@@ -27,7 +27,9 @@
     "tenant:backup-check": "tsx --conditions=react-server scripts/tenant-backup-check.ts",
     "seed:demo": "tsx --conditions=react-server scripts/seed-demo.ts",
     "handover": "tsx scripts/handover.ts",
-    "setup:dev": "npm run control:migrate && npm run seed:demo"
+    "setup:dev": "npm run control:migrate && npm run seed:demo",
+    "tenant:restore": "tsx --conditions=react-server scripts/tenant-restore.ts",
+    "demo:reset": "tsx --conditions=react-server scripts/demo-reset.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",

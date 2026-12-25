@@ -144,6 +144,19 @@ export class PrismaPatientRepository implements PatientRepository {
     });
   }
 
+  async createDataRequest(data: { branchId: string; patientId: string; kind: string; details: string | null }, actorId: string) {
+    return this.db.dataRequest.create({ data: { ...data, createdBy: actorId }, select: { id: true } });
+  }
+
+  async listDataRequests(status?: string) {
+    return this.db.dataRequest.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: 100, select: { id: true, patientId: true, kind: true, status: true, details: true, resolution: true, createdAt: true } });
+  }
+
+  async resolveDataRequest(id: string, status: string, resolution: string) {
+    const r = await this.db.dataRequest.updateMany({ where: { id, status: "OPEN" }, data: { status, resolution } });
+    return r.count === 1;
+  }
+
   async findDocument(id: string) {
     return this.db.patientDocument.findUnique({ where: { id }, select: { id: true, patientId: true, fileKey: true, fileName: true } });
   }

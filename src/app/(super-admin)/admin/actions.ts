@@ -21,3 +21,11 @@ export const setModuleAction = platformAction("client.module", setModuleSchema, 
   revalidatePath(`/admin/clients/${input.clientId}`);
   return { enabled };
 });
+
+import { supportRequestSchema } from "@/modules/platform/schemas/client.schemas";
+
+export const requestSupportAction = platformAction("support.request", supportRequestSchema, async (input, actor) => {
+  const g = await controlContainer().support.request(actor.userId, input.clientId, input.reason, { ip: actor.ip, requestId: actor.requestId });
+  revalidatePath(`/admin/clients/${input.clientId}`);
+  return { id: g.id };
+});

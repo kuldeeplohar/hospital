@@ -878,5 +878,23 @@
     "revoke": "Record no",
     "version": "Text version {v}",
     "none": "No consent recorded"
+  },
+  "privacy": {
+    "title": "Privacy and support access",
+    "legalNote": "These tools help you handle patient requests. Your lawyer should review your final privacy policy; this software does not claim legal compliance.",
+    "revoked": "Revoked",
+    "activeUntil": "Active until",
+    "expired": "Expired",
+    "pending": "Waiting for approval",
+    "kinds": {
+      "EXPORT": "Data export",
+      "CORRECTION": "Correction",
+      "DELETION": "Deletion"
+    },
+    "resolution": "Resolution",
+    "reject": "Reject",
+    "deletionDefault": "Contact details removed where allowed. Signed clinical and financial records are kept as required by record-retention rules.",
+    "requestTitle": "Request time-limited access to patient records",
+    "requested": "Request sent. The clinic must approve it."
   }
 }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createStaffSchema, roleSchema, updateStaffSchema } from "@/modules/auth/schemas/staff.schemas";
 import { settingSchemas } from "@/modules/core/domain/settings";
 import { clinicAction } from "@/shared/action";
+import { ValidationError } from "@/shared/errors";
 
 const profileInput = z.strictObject({ version: z.number().int().min(0), value: settingSchemas["clinic.profile"] });
 export const saveProfileAction = clinicAction("settings.profile", { permission: "settings.manage", schema: profileInput }, async (input, ctx) => {
@@ -72,3 +73,41 @@ export const recordConsentAction = clinicAction("consent.record", { permission: 
   revalidatePath(`/patients/${patient.id}`);
   return { ok: true };
 });
+
+import { controlContainer } from "@/shared/control-container";
+
+export const approveSupportAction = clinicAction("support.approve", { permission: "support.approve", schema: z.strictObject({ grantId: f.uuid(), hours: f.int(1, 72) }) }, async (input, ctx) => {
+  await controlContainer().support.approve(ctx.user.id, ctx.tenant.client.id, input.grantId, input.hours, { ip: ctx.meta.ip, requestId: ctx.meta.requestId });
+  await ctx.services.repos.audit.append(ctx.actor, { action: "support.approve", entity: "SupportAccessGrant", entityId: input.grantId, after: { hours: input.hours } });
+  revalidatePath("/settings/privacy");
+  return { ok: true };
+});
+
+export const revokeSupportAction = clinicAction("support.revoke", { permission: "support.approve", schema: z.strictObject({ grantId: f.uuid() }) }, async (input, ctx) => {
+  await controlContainer().support.revoke(ctx.user.id, ctx.tenant.client.id, input.grantId, { ip: ctx.meta.ip, requestId: ctx.meta.requestId });
+  await ctx.services.repos.audit.append(ctx.actor, { action: "support.revoke", entity: "SupportAccessGrant", entityId: input.grantId });
+  revalidatePath("/settings/privacy");
+  return { ok: true };
+});
+
+export const createDataRequestAction = clinicAction(
+  "datarequest.create",
+  { permission: "data.request", schema: z.strictObject({ uhid: f.text(20), kind: z.enum(["EXPORT", "CORRECTION", "DELETION"]), details: f.optionalText(500) }) },
+  async (input, ctx) => {
+    const found = (await ctx.services.patients.search({ q: input.uhid, limit: 1 })).items.find((p) => p.uhid === input.uhid.toUpperCase());
+    if (!found) throw new ValidationError({ uhid: ["errors.notFound"] });
+    await ctx.services.patients.createDataRequest(ctx.actor, { patientId: found.id, kind: input.kind, details: input.details });
+    revalidatePath("/settings/privacy");
+    return { ok: true };
+  },
+);
+
+export const resolveDataRequestAction = clinicAction(
+  "datarequest.resolve",
+  { permission: "data.request", schema: z.strictObject({ requestId: f.uuid(), status: z.enum(["DONE", "REJECTED"]), resolution: f.reason() }) },
+  async (input, ctx) => {
+    await ctx.services.patients.resolveDataRequest(ctx.actor, input);
+    revalidatePath("/settings/privacy");
+    return { ok: true };
+  },
+);

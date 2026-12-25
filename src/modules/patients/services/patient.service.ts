@@ -206,6 +206,33 @@ export class PatientService {
     });
   }
 
+  /**
+   * Patient data requests: export, correction and deletion. Deletion requests
+   * are recorded and resolved within record-retention rules: signed clinical and
+   * financial records are never deleted; contact details may be removed.
+   */
+  async createDataRequest(actor: Actor, input: { patientId: string; kind: "EXPORT" | "CORRECTION" | "DELETION"; details?: string }) {
+    return this.uow.run(async (r) => {
+      const p = await r.patients.findById(input.patientId);
+      if (!p) throw new NotFoundError("patient");
+      const req = await r.patients.createDataRequest({ branchId: actor.branchId, patientId: p.id, kind: input.kind, details: input.details ?? null }, actor.id);
+      await r.audit.append(actor, { action: "datarequest.create", entity: "Patient", entityId: p.id, after: { kind: input.kind } });
+      return req;
+    });
+  }
+
+  listDataRequests(status?: string) {
+    return this.repos.patients.listDataRequests(status);
+  }
+
+  async resolveDataRequest(actor: Actor, input: { requestId: string; status: "DONE" | "REJECTED"; resolution: string }) {
+    return this.uow.run(async (r) => {
+      const ok = await r.patients.resolveDataRequest(input.requestId, input.status, input.resolution);
+      if (!ok) throw new NotFoundError("dataRequest");
+      await r.audit.append(actor, { action: "datarequest.resolve", entity: "DataRequest", entityId: input.requestId, after: { status: input.status }, reason: input.resolution });
+    });
+  }
+
   /** Records a view of a sensitive file in the audit log. */
   async logDocumentView(actor: Actor, documentId: string) {
     const doc = await this.repos.patients.findDocument(documentId);

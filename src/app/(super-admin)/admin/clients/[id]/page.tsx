@@ -7,6 +7,7 @@ import { env } from "@/shared/env";
 import { getT } from "@/shared/i18n/server";
 import { Alert, Badge, PageHeader } from "@/shared/ui/display";
 import { ClientEditor } from "./client-editor";
+import { SupportRequest } from "./support-request";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePlatformPage();
@@ -39,6 +40,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         client={{ id: client.id, version: client.version, name: client.name, type: client.type, plan: client.plan, renewalDate: client.renewalDate, noticeDays: client.noticeDays, status: client.status }}
         modules={MODULES.map((m) => ({ key: m.key, number: m.number, nameKey: m.nameKey, enabled: enabled.has(m.key), alwaysOn: !!m.alwaysOn }))}
       />
+      <SupportRequest clientId={client.id} />
     </>
   );
 }

@@ -44,5 +44,8 @@ export interface PatientRepository {
   mergedIds(targetId: string): Promise<string[]>;
   addDocument(data: { branchId: string; patientId: string; kind: string; fileKey: string; fileName: string; mimeType: string; sizeBytes: number }, actorId: string): Promise<{ id: string }>;
   documents(patientIds: string[]): Promise<{ id: string; kind: string; fileName: string; mimeType: string; sizeBytes: number; fileKey: string; createdAt: Date }[]>;
+  createDataRequest(data: { branchId: string; patientId: string; kind: string; details: string | null }, actorId: string): Promise<{ id: string }>;
+  listDataRequests(status?: string): Promise<{ id: string; patientId: string; kind: string; status: string; details: string | null; resolution: string | null; createdAt: Date }[]>;
+  resolveDataRequest(id: string, status: string, resolution: string): Promise<boolean>;
   findDocument(id: string): Promise<{ id: string; patientId: string; fileKey: string; fileName: string } | null>;
 }
