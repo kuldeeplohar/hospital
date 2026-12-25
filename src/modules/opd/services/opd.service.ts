@@ -132,6 +132,14 @@ export class OpdService {
     return [...byDoctor.values()];
   }
 
+  /** Opens a visit without a token (pharmacy counter, lab walk-in) inside the caller's transaction. */
+  async openEncounterInTx(tx: unknown, actor: Actor, input: { patientId: string; doctorId?: string | null; type?: "OPD" | "IPD" | "EMERGENCY" }): Promise<Encounter> {
+    const r = tx as Repos;
+    const enc = await r.opd.createEncounter({ branchId: actor.branchId, patientId: input.patientId, doctorId: input.doctorId ?? null, appointmentId: null, type: input.type ?? "OPD", businessDate: istDate() }, actor.id);
+    await r.audit.append(actor, { action: "encounter.open", entity: "Encounter", entityId: enc.id, after: { type: enc.type } });
+    return enc;
+  }
+
   encounter(id: string) {
     return this.repos.opd.findEncounter(id);
   }

@@ -38,6 +38,9 @@ import { createNotifiers, type DocLinkPort } from "@/modules/whatsapp/services/n
 import { defaultWhatsAppSettings, whatsappSettingsSchema, type WhatsAppSettings } from "@/modules/whatsapp/domain/types";
 import { PrismaReportRepository } from "@/modules/reports/repositories/report.prisma.repository";
 import { ReportService } from "@/modules/reports/services/report.service";
+import { PrismaPharmacyRepository } from "@/modules/pharmacy/repositories/pharmacy.prisma.repository";
+import type { PharmacyRepository } from "@/modules/pharmacy/repositories/pharmacy.repository";
+import { PharmacyService } from "@/modules/pharmacy/services/pharmacy.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -51,6 +54,7 @@ export interface TenantRepositories extends CoreRepositories {
   prescriptions: PrescriptionRepository;
   billing: BillingRepository;
   whatsapp: WhatsAppRepository;
+  pharmacy: PharmacyRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -65,6 +69,7 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     prescriptions: new PrismaPrescriptionRepository(db),
     billing: new PrismaBillingRepository(db),
     whatsapp: new PrismaWhatsAppRepository(db),
+    pharmacy: new PrismaPharmacyRepository(db),
   };
 }
 
@@ -123,6 +128,7 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     notifiers,
     docLinks: new DocLinkService(repos.whatsapp, patients),
     reports: new ReportService(new PrismaReportRepository(db)),
+    pharmacy: new PharmacyService(repos, uow as never, billing, opd, prescriptions, patients),
   };
 }
 

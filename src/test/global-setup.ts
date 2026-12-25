@@ -29,7 +29,7 @@ export default async function setup(project: TestProject) {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(path.dirname(dir), { recursive: true });
     const pg = new EmbeddedPostgres({
-      databaseDir: dir, port, user: "postgres", password: "postgres", persistent: false,
+      databaseDir: dir, port, user: "postgres", password: "postgres", persistent: true,
       initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => undefined, onError: () => undefined,
     });
     await pg.initialise();

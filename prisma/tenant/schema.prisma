@@ -944,3 +944,134 @@ model WhatsAppTestMessage {
 
   @@index([phone, createdAt])
 }
+
+// =====================================================================
+// Pharmacy and general inventory (Phase 6)
+// =====================================================================
+
+model Supplier {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  phone     String?
+  gstin     String?
+  address   String?
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+}
+
+/// kind MEDICINE (pharmacy) or GENERAL (store items: gloves, linen, stationery...)
+model Item {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique
+  kind         String   @default("MEDICINE")
+  name         String
+  genericName  String?
+  form         String?
+  strength     String?
+  unit         String   @default("unit")
+  hsnCode      String?
+  taxRateBp    Int      @default(0)
+  rxOnly       Boolean  @default(false)
+  reorderLevel Int      @default(0)
+  active       Boolean  @default(true)
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  version      Int      @default(0)
+  batches      StockBatch[]
+}
+
+model StockBatch {
+  id             String    @id @default(uuid()) @db.Uuid
+  branchId       String    @db.Uuid
+  itemId         String    @db.Uuid
+  batchNo        String
+  expiryDate     DateTime? @db.Date
+  mfgDate        DateTime? @db.Date
+  mrpPaise       Int
+  salePricePaise Int
+  costPaise      Int
+  quantity       Int       @default(0)
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  item           Item      @relation(fields: [itemId], references: [id])
+
+  @@unique([branchId, itemId, batchNo])
+  @@index([itemId, expiryDate])
+}
+
+/// The stock ledger. Append-only; StockBatch.quantity is a cache kept in the same transaction.
+model StockMovement {
+  id        String   @id @default(uuid()) @db.Uuid
+  branchId  String   @db.Uuid
+  batchId   String   @db.Uuid
+  itemId    String   @db.Uuid
+  type      String
+  quantity  Int
+  refType   String
+  refId     String?
+  reason    String?
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@index([batchId])
+  @@index([itemId, createdAt])
+}
+
+model Purchase {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String   @db.Uuid
+  number      String   @unique
+  supplierId  String   @db.Uuid
+  invoiceNo   String
+  invoiceDate DateTime @db.Date
+  totalPaise  Int
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lines       PurchaseLine[]
+}
+
+model PurchaseLine {
+  id         String   @id @default(uuid()) @db.Uuid
+  purchaseId String   @db.Uuid
+  itemId     String   @db.Uuid
+  batchId    String   @db.Uuid
+  quantity   Int
+  costPaise  Int
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+}
+
+model Sale {
+  id             String     @id @default(uuid()) @db.Uuid
+  branchId       String     @db.Uuid
+  number         String     @unique
+  patientId      String?    @db.Uuid
+  prescriptionId String?    @db.Uuid
+  encounterId    String?    @db.Uuid
+  invoiceId      String?    @db.Uuid
+  totalPaise     Int
+  idempotencyKey String     @unique
+  createdBy      String
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  lines          SaleLine[]
+}
+
+model SaleLine {
+  id             String @id @default(uuid()) @db.Uuid
+  saleId         String @db.Uuid
+  itemId         String @db.Uuid
+  batchId        String @db.Uuid
+  quantity       Int
+  unitPricePaise Int
+  taxRateBp      Int
+  returnedQty    Int    @default(0)
+  sale           Sale   @relation(fields: [saleId], references: [id])
+
+  @@index([saleId])
+}

@@ -106,7 +106,7 @@ const defs = [
     key: "pharmacy", number: 11, nameKey: "modules.pharmacy", dependsOn: ["patients", "billing"],
     permissions: ["pharmacy.view", "pharmacy.sell", "pharmacy.purchase", "pharmacy.stock.adjust", "pharmacy.return", "supplier.manage"],
     menu: [{ href: "/pharmacy", labelKey: "menu.pharmacy", icon: "Pill", permission: "pharmacy.view" }],
-    routes: ["/pharmacy"], jobs: ["pharmacy.expiry-alerts"],
+    routes: ["/pharmacy"], jobs: [],
   },
   {
     key: "lab", number: 12, nameKey: "modules.lab", dependsOn: ["patients", "billing"],

@@ -431,6 +431,17 @@
     },
     "report": {
       "rangeTooLong": "Choose at most one year"
+    },
+    "pharmacy": {
+      "expiryBeforeMfg": "Expiry must be after manufacture date",
+      "priceAboveMrp": "Selling price cannot be above MRP",
+      "noLines": "Add at least one line",
+      "batchInvalid": "Batch details are not valid (price above MRP or expiry before manufacture)",
+      "aboveStock": "Not enough stock for {item}",
+      "expired": "Expired stock cannot be sold or received",
+      "rxRequired": "{item} needs a prescription",
+      "rxInvalid": "Choose a signed prescription of this patient",
+      "returnAboveSold": "Cannot return more than was sold"
     }
   },
   "errors": {
@@ -673,6 +684,9 @@
       "discountAboveUsual": "Discount is above the usual {percent}%.",
       "olderDues": "This patient has unpaid older bills ({amount}).",
       "cashDifference": "Counted cash differs from the system by {diff} (system {system})."
+    },
+    "pharmacy": {
+      "expiresSoon": "{item}: the batch expires within {days} days."
     }
   },
   "rx": {
@@ -896,5 +910,42 @@
     "deletionDefault": "Contact details removed where allowed. Signed clinical and financial records are kept as required by record-retention rules.",
     "requestTitle": "Request time-limited access to patient records",
     "requested": "Request sent. The clinic must approve it."
+  },
+  "ph": {
+    "sell": "Sell",
+    "stock": "Stock",
+    "qty": "Qty",
+    "nearestExpiry": "Nearest expiry",
+    "general": "General",
+    "low": "Low",
+    "expiring": "Expiring within 30 days",
+    "lowStock": "Low stock",
+    "purchase": "Purchase (goods received)",
+    "newItem": "New item",
+    "newSupplier": "New supplier",
+    "recentSales": "Recent sales",
+    "searchMedicine": "Search medicine or item",
+    "againstRx": "Selling against this prescription",
+    "sold": "Sold",
+    "batches": "Batches",
+    "counted": "Counted quantity",
+    "adjust": "Adjust",
+    "supplier": "Supplier",
+    "supplierInvoice": "Supplier invoice no.",
+    "item": "Item",
+    "batch": "Batch no.",
+    "mfg": "Mfg date",
+    "expiry": "Expiry date",
+    "cost": "Cost (₹)",
+    "salePrice": "Sale price (₹)",
+    "addLine": "Add line",
+    "savePurchase": "Save purchase",
+    "purchased": "Saved",
+    "needSupplierItem": "Add a supplier and an item first.",
+    "medicine": "Medicine",
+    "generic": "Generic name",
+    "strength": "Strength",
+    "reorder": "Reorder level",
+    "rxOnly": "Prescription only"
   }
 }

@@ -342,7 +342,13 @@ export class BillingService {
 
   /** Corrections to a final invoice go through a credit note with a reason. */
   async creditNote(actor: Actor, input: { invoiceId: string; amount: number; reason: string }) {
-    return this.uow.run(async (r) => {
+    return this.uow.run((r) => this.creditNoteInTx(r, actor, input));
+  }
+
+  /** Same as creditNote, inside the caller's transaction. */
+  async creditNoteInTx(tx: unknown, actor: Actor, input: { invoiceId: string; amount: number; reason: string }) {
+    const r = tx as Repos;
+    {
       const inv = await r.billing.lockInvoice(input.invoiceId);
       if (!inv) throw new NotFoundError("invoice");
       if (inv.status !== "FINAL") throw new BlockedError("INVOICE_NOT_FINAL", "v.billing.notFinal");
@@ -353,7 +359,29 @@ export class BillingService {
       if (!(await r.billing.applyCredit(inv.id, input.amount))) throw new BlockedError("CREDIT_ABOVE_TOTAL", "v.billing.creditAboveTotal", "amount");
       await r.audit.append(actor, { action: "invoice.credit", entity: "Invoice", entityId: inv.id, after: { amount: input.amount, number }, reason: input.reason });
       return cn;
-    });
+    }
+  }
+
+  /**
+   * Creates and finalises an invoice for all pending charges of an encounter
+   * inside the caller's transaction (pharmacy counter sales: stock and bill
+   * commit together or not at all).
+   */
+  async invoiceEncounterInTx(tx: unknown, actor: Actor, input: { patientId: string; encounterId: string }): Promise<Invoice> {
+    const r = tx as Repos;
+    const inv = await r.billing.createInvoice({ branchId: actor.branchId, patientId: input.patientId, encounterId: input.encounterId, businessDate: istDate() }, actor.id);
+    const charges = await r.billing.pendingCharges({ encounterId: input.encounterId });
+    if (!charges.length) throw new BlockedError("EMPTY_BILL", "v.billing.empty");
+    await r.billing.attachCharges(charges.map((c) => c.id), inv.id);
+    const draft = await this.recalc(r, inv, 0, null, null);
+    const settings = await this.settings.get("billing", r);
+    const fy = financialYear(istDate());
+    const number = `${settings.invoicePrefix}-${fy}-${String(await r.counters.next("invoice", fy)).padStart(6, "0")}`;
+    const final = await r.billing.finalize(inv.id, draft.version, number, actor.id, new Date());
+    await r.billing.markChargesBilled(inv.id);
+    await r.audit.append(actor, { action: "invoice.finalize", entity: "Invoice", entityId: inv.id, after: { number, total: final.totalPaise, source: "pharmacy" } });
+    await this.notifier?.invoiceFinalized(r, final);
+    return final;
   }
 
   advanceBalance(patientIds: string[]) {

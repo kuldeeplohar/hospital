@@ -32,6 +32,7 @@ const DOCTORS: Record<ClientType, { name: string; spec: string; room: string; fe
 };
 
 export async function seedClinicDemoData(t: TenantContainer, type: ClientType, actor: Actor): Promise<void> {
+  await seedPharmacy(t, type, actor);
   const profile = await t.settings.get("clinic.profile");
   if (!profile.timings) {
     const { _version, ...rest } = profile;
@@ -90,4 +91,24 @@ function toInput(d: Awaited<ReturnType<TenantContainer["schedule"]["getDoctor"]>
     consultationFee: d.consultationFeePaise, followUpFee: d.followUpFeePaise, defaultSlotMinutes: d.defaultSlotMinutes, bookingWindowDays: d.bookingWindowDays,
     showOnWebsite: d.showOnWebsite, active: d.active,
   };
+}
+
+async function seedPharmacy(t: TenantContainer, type: ClientType, actor: Actor) {
+  if (type === "SMALL_CLINIC") return;
+  if ((await t.pharmacy.items({})).length) return;
+  const supplier = await t.pharmacy.createSupplier(actor, { name: "Demo Medical Agencies" });
+  const meds = [
+    { code: "PCM650", name: "Paracetamol 650", strength: "650 mg", rxOnly: false, mrp: 3000, sale: 2800, cost: 1800 },
+    { code: "AMOX500", name: "Amoxicillin 500", strength: "500 mg", rxOnly: true, mrp: 9000, sale: 8500, cost: 6000 },
+    { code: "ORS", name: "ORS sachet", strength: "21 g", rxOnly: false, mrp: 2200, sale: 2000, cost: 1200 },
+    { code: "CETZ10", name: "Cetirizine 10", strength: "10 mg", rxOnly: false, mrp: 2500, sale: 2300, cost: 1400 },
+  ];
+  const items = [];
+  for (const m of meds) {
+    items.push({ m, item: await t.pharmacy.saveItem(actor, { itemId: undefined, version: undefined, code: m.code, kind: "MEDICINE", name: m.name, genericName: undefined, form: "Tablet", strength: m.strength, unit: "strip", hsnCode: undefined, taxPercent: 0, rxOnly: m.rxOnly, reorderLevel: 10, active: true }) });
+  }
+  await t.pharmacy.purchase(actor, {
+    supplierId: supplier.id, invoiceNo: "DEMO-001", invoiceDate: istDate(), idempotencyKey: key(),
+    lines: items.map(({ m, item }, i) => ({ itemId: item.id, batchNo: `B${i + 1}24`, expiryDate: addDays(istDate(), 200 + i * 60), mfgDate: undefined, quantity: 100, cost: m.cost, mrp: m.mrp, salePrice: m.sale })),
+  });
 }
