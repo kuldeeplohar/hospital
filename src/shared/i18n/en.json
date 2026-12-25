@@ -463,6 +463,18 @@
     },
     "accounts": {
       "aboveDue": "Payment is more than this purchase still owes"
+    },
+    "ipd": {
+      "alreadyAdmitted": "This patient is already admitted.",
+      "bedOccupied": "This bed already has a patient.",
+      "bedNotAvailable": "This bed is not free.",
+      "notAdmitted": "This patient is not admitted now.",
+      "sameBed": "Choose a different bed.",
+      "dischargeBeforeAdmission": "Discharge time cannot be before admission.",
+      "timesNeeded": "Enter at least one time, like 08:00.",
+      "noActiveOrder": "This medicine order is stopped.",
+      "doseRecorded": "This dose is already recorded.",
+      "notScheduled": "This dose time is not in the order."
     }
   },
   "errors": {
@@ -716,6 +728,12 @@
     },
     "hr": {
       "salaryPrepared": "Salary for this month is already prepared. Changing attendance now will not change it."
+    },
+    "ipd": {
+      "dues": "Unpaid amount after advance: {amount}.",
+      "pendingReports": "{count} lab or radiology report(s) are not ready yet.",
+      "early": "This dose is {minutes} minutes early.",
+      "late": "This dose is {minutes} minutes late."
     }
   },
   "rx": {
@@ -1056,6 +1074,65 @@
       "CONTACTED": "Contacted",
       "CONVERTED": "Converted",
       "LOST": "Lost"
+    }
+  },
+  "ipd": {
+    "ward": "Ward",
+    "dailyCharge": "Bed charge per day (₹)",
+    "addWard": "Add ward",
+    "bed": "Bed",
+    "addBed": "Add bed",
+    "markReady": "Mark ready",
+    "block": "Block",
+    "noFreeBeds": "No free bed right now.",
+    "advance": "Advance (₹)",
+    "admit": "Admit",
+    "transferTo": "Move to bed",
+    "transfer": "Move",
+    "times": "Times (HH:MM)",
+    "order": "Order",
+    "stop": "Stop",
+    "given": "Given",
+    "refused": "Refused",
+    "missed": "Missed",
+    "note": "Nursing note",
+    "handover": "Shift handover",
+    "signSummary": "Sign summary",
+    "discharged": "Patient discharged. Final bill created.",
+    "discharge": "Discharge",
+    "view": "Open",
+    "beds": "Bed board",
+    "day": "Day",
+    "admitted": "Admitted patients",
+    "bedHistory": "Bed history",
+    "now": "now",
+    "mar": "Medicines today (MAR)",
+    "orders": "Medicine orders",
+    "notes": "Notes and handover",
+    "summary": "Discharge summary",
+    "dueNow": "Doses due now",
+    "bedStatus": {
+      "AVAILABLE": "Free",
+      "OCCUPIED": "Occupied",
+      "BLOCKED": "Blocked",
+      "CLEANING": "Cleaning"
+    },
+    "status": {
+      "ADMITTED": "Admitted",
+      "DISCHARGED": "Discharged",
+      "CANCELLED": "Cancelled"
+    },
+    "ds": {
+      "diagnosis": "Diagnosis",
+      "courseInHospital": "Course in hospital",
+      "procedures": "Procedures done",
+      "conditionAtDischarge": "Condition at discharge",
+      "medicationsAdvice": "Medicines and advice",
+      "followUp": "Follow-up"
+    },
+    "orderStatus": {
+      "ACTIVE": "Active",
+      "STOPPED": "Stopped"
     }
   }
 }

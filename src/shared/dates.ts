@@ -105,3 +105,8 @@ export function formatDate(date: IsoDate, locale: "en" | "hi" = "en"): string {
     timeZone: "UTC", day: "2-digit", month: "short", year: "numeric",
   }).format(dateToDb(date));
 }
+
+/** The current instant. Server components read the clock once per request through this helper. */
+export function currentInstant(): Date {
+  return new Date();
+}

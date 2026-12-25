@@ -1376,3 +1376,131 @@ model TreatmentPackage {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// =====================================================================
+// IPD, beds and nursing (Phase 9)
+// =====================================================================
+
+model Ward {
+  id               String   @id @default(uuid()) @db.Uuid
+  branchId         String   @db.Uuid
+  name             String
+  type             String   @default("GENERAL")
+  dailyChargePaise Int
+  active           Boolean  @default(true)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  beds             Bed[]
+}
+
+model Bed {
+  id        String   @id @default(uuid()) @db.Uuid
+  wardId    String   @db.Uuid
+  code      String   @unique
+  status    String   @default("AVAILABLE")
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(0)
+  ward      Ward     @relation(fields: [wardId], references: [id])
+}
+
+model Admission {
+  id                String    @id @default(uuid()) @db.Uuid
+  branchId          String    @db.Uuid
+  number            String    @unique
+  patientId         String    @db.Uuid
+  encounterId       String    @db.Uuid
+  admittingDoctorId String?   @db.Uuid
+  reason            String?
+  status            String    @default("ADMITTED")
+  admittedAt        DateTime  @db.Timestamptz(3)
+  dischargedAt      DateTime? @db.Timestamptz(3)
+  createdBy         String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  version           Int       @default(0)
+  stays             BedStay[]
+
+  @@index([patientId])
+  @@index([status])
+}
+
+model BedStay {
+  id               String    @id @default(uuid()) @db.Uuid
+  admissionId      String    @db.Uuid
+  bedId            String    @db.Uuid
+  startAt          DateTime  @db.Timestamptz(3)
+  endAt            DateTime? @db.Timestamptz(3)
+  dailyChargePaise Int
+  createdBy        String
+  createdAt        DateTime  @default(now())
+  admission        Admission @relation(fields: [admissionId], references: [id])
+
+  @@index([admissionId])
+  @@index([bedId])
+}
+
+model MedicationOrder {
+  id           String    @id @default(uuid()) @db.Uuid
+  admissionId  String    @db.Uuid
+  medicineName String
+  dose         String
+  route        String
+  times        String[]
+  instructions String?
+  status       String    @default("ACTIVE")
+  startAt      DateTime  @db.Timestamptz(3)
+  stoppedAt    DateTime? @db.Timestamptz(3)
+  orderedBy    String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([admissionId, status])
+}
+
+model MedicationAdministration {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String   @db.Uuid
+  admissionId String   @db.Uuid
+  scheduledAt DateTime @db.Timestamptz(3)
+  givenAt     DateTime @db.Timestamptz(3)
+  status      String
+  reason      String?
+  givenBy     String
+  createdAt   DateTime @default(now())
+
+  @@unique([orderId, scheduledAt])
+  @@index([admissionId])
+}
+
+model NursingNote {
+  id          String   @id @default(uuid()) @db.Uuid
+  admissionId String   @db.Uuid
+  kind        String
+  note        String
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([admissionId, createdAt])
+}
+
+model DischargeSummary {
+  id                String    @id @default(uuid()) @db.Uuid
+  admissionId       String    @unique @db.Uuid
+  diagnosis         String?
+  courseInHospital  String?
+  procedures        String?
+  conditionAtDischarge String?
+  medicationsAdvice String?
+  followUp          String?
+  status            String    @default("DRAFT")
+  signedBy          String?
+  signedAt          DateTime?
+  createdBy         String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  version           Int       @default(0)
+}

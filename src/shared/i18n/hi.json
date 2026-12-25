@@ -463,6 +463,18 @@
     },
     "accounts": {
       "aboveDue": "भुगतान इस खरीद की बाकी रकम से ज़्यादा है"
+    },
+    "ipd": {
+      "alreadyAdmitted": "यह मरीज़ पहले से भर्ती है।",
+      "bedOccupied": "इस बेड पर पहले से मरीज़ है।",
+      "bedNotAvailable": "यह बेड खाली नहीं है।",
+      "notAdmitted": "यह मरीज़ अभी भर्ती नहीं है।",
+      "sameBed": "कोई दूसरा बेड चुनें।",
+      "dischargeBeforeAdmission": "डिस्चार्ज का समय भर्ती से पहले नहीं हो सकता।",
+      "timesNeeded": "कम से कम एक समय डालें, जैसे 08:00।",
+      "noActiveOrder": "यह दवा ऑर्डर बंद है।",
+      "doseRecorded": "यह खुराक पहले ही दर्ज है।",
+      "notScheduled": "यह समय ऑर्डर में नहीं है।"
     }
   },
   "errors": {
@@ -716,6 +728,12 @@
     },
     "hr": {
       "salaryPrepared": "इस महीने का वेतन तैयार हो चुका है। अब हाज़िरी बदलने से वेतन नहीं बदलेगा।"
+    },
+    "ipd": {
+      "dues": "एडवांस के बाद बाकी राशि: {amount}।",
+      "pendingReports": "{count} लैब या रेडियोलॉजी रिपोर्ट अभी तैयार नहीं है।",
+      "early": "यह खुराक {minutes} मिनट जल्दी है।",
+      "late": "यह खुराक {minutes} मिनट देर से है।"
     }
   },
   "rx": {
@@ -1056,6 +1074,65 @@
       "CONTACTED": "संपर्क हुआ",
       "CONVERTED": "मरीज़ बने",
       "LOST": "नहीं आए"
+    }
+  },
+  "ipd": {
+    "ward": "वार्ड",
+    "dailyCharge": "बेड चार्ज प्रति दिन (₹)",
+    "addWard": "वार्ड जोड़ें",
+    "bed": "बेड",
+    "addBed": "बेड जोड़ें",
+    "markReady": "तैयार करें",
+    "block": "रोकें",
+    "noFreeBeds": "अभी कोई बेड खाली नहीं है।",
+    "advance": "एडवांस (₹)",
+    "admit": "भर्ती करें",
+    "transferTo": "इस बेड पर भेजें",
+    "transfer": "भेजें",
+    "times": "समय (HH:MM)",
+    "order": "ऑर्डर करें",
+    "stop": "बंद करें",
+    "given": "दी गई",
+    "refused": "मना किया",
+    "missed": "छूट गई",
+    "note": "नर्सिंग नोट",
+    "handover": "शिफ्ट हैंडओवर",
+    "signSummary": "सारांश पर साइन करें",
+    "discharged": "मरीज़ डिस्चार्ज हुआ। फ़ाइनल बिल बन गया।",
+    "discharge": "डिस्चार्ज करें",
+    "view": "खोलें",
+    "beds": "बेड बोर्ड",
+    "day": "दिन",
+    "admitted": "भर्ती मरीज़",
+    "bedHistory": "बेड इतिहास",
+    "now": "अभी",
+    "mar": "आज की दवाइयाँ (MAR)",
+    "orders": "दवा ऑर्डर",
+    "notes": "नोट और हैंडओवर",
+    "summary": "डिस्चार्ज सारांश",
+    "dueNow": "अभी देने वाली खुराक",
+    "bedStatus": {
+      "AVAILABLE": "खाली",
+      "OCCUPIED": "भरा",
+      "BLOCKED": "रुका हुआ",
+      "CLEANING": "सफ़ाई"
+    },
+    "status": {
+      "ADMITTED": "भर्ती",
+      "DISCHARGED": "डिस्चार्ज",
+      "CANCELLED": "रद्द"
+    },
+    "ds": {
+      "diagnosis": "निदान",
+      "courseInHospital": "अस्पताल में इलाज",
+      "procedures": "किए गए प्रोसीजर",
+      "conditionAtDischarge": "डिस्चार्ज के समय हालत",
+      "medicationsAdvice": "दवाइयाँ और सलाह",
+      "followUp": "फ़ॉलो-अप"
+    },
+    "orderStatus": {
+      "ACTIVE": "चालू",
+      "STOPPED": "बंद"
     }
   }
 }

@@ -11,6 +11,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Dev logging of Server Function arguments would print passwords and patient details to the terminal.
+  logging: { serverFunctions: false },
   output: "standalone",
   serverExternalPackages: ["pg", "pg-boss", "playwright-core", "sharp", "@prisma/client", "@prisma/adapter-pg", "embedded-postgres"],
   experimental: {

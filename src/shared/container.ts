@@ -54,6 +54,9 @@ import { AccountsService } from "@/modules/accounts/services/accounts.service";
 import { PrismaLeadsRepository } from "@/modules/leads/repositories/leads.prisma.repository";
 import type { LeadsRepository } from "@/modules/leads/repositories/leads.repository";
 import { LeadsService } from "@/modules/leads/services/leads.service";
+import { PrismaIpdRepository } from "@/modules/ipd/repositories/ipd.prisma.repository";
+import type { IpdRepository } from "@/modules/ipd/repositories/ipd.repository";
+import { IpdService } from "@/modules/ipd/services/ipd.service";
 import { PrismaUnitOfWork } from "@/shared/db/uow.prisma";
 import type { TenantDb, TenantDbOrTx } from "@/shared/db/tenant";
 
@@ -72,6 +75,7 @@ export interface TenantRepositories extends CoreRepositories {
   hr: HrRepository;
   accounts: AccountsRepository;
   leads: LeadsRepository;
+  ipd: IpdRepository;
 }
 
 export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
@@ -91,6 +95,7 @@ export function createTenantRepositories(db: TenantDbOrTx): TenantRepositories {
     hr: new PrismaHrRepository(db),
     accounts: new PrismaAccountsRepository(db),
     leads: new PrismaLeadsRepository(db),
+    ipd: new PrismaIpdRepository(db),
   };
 }
 
@@ -159,6 +164,7 @@ export function createTenantContainer(db: TenantDb, ports: ContainerPorts = {}) 
     hr: new HrService(repos, uow),
     accounts: new AccountsService(repos, uow),
     leads: new LeadsService(repos, uow, messaging, settings),
+    ipd: new IpdService(repos, uow as never, billing, opd, patients, lab),
   };
 }
 
