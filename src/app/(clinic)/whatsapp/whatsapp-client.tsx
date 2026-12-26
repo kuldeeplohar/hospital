@@ -7,6 +7,9 @@ import { useI18n } from "@/shared/i18n/client";
 import { Button } from "@/shared/ui/button";
 import { Alert } from "@/shared/ui/display";
 import { Checkbox, Field, Input, Select } from "@/shared/ui/form-controls";
+import type { Warning } from "@/shared/errors";
+import { useRun, type RunResult } from "@/shared/ui/use-run";
+import { WarningAck } from "./panel-client";
 import { endTakeoverAction, relayNowAction, retryOutboxAction, rotateWebhookAction, saveWhatsAppSettingsAction, staffReplyAction } from "./actions";
 
 export function RelayNow() {
@@ -17,10 +20,16 @@ export function RelayNow() {
 }
 
 export function OutboxRetry({ id }: { id: string }) {
-  const { t } = useI18n();
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  return <Button size="sm" variant="secondary" disabled={pending} onClick={() => start(async () => { await retryOutboxAction({ id }); router.refresh(); })}>{t("common.retry")}</Button>;
+  const { run, pending, error, t } = useRun();
+  const [warnings, setWarnings] = useState<Warning[] | null>(null);
+  const go = (acknowledged: { code: string; reason: string }[] = []) => run(() => retryOutboxAction({ id, acknowledged }) as Promise<RunResult>, () => setWarnings(null), setWarnings);
+  if (warnings) return <WarningAck warnings={warnings} pending={pending} onCancel={() => setWarnings(null)} onConfirm={(reason) => go(warnings.map((w) => ({ code: w.code, reason })))} />;
+  return (
+    <>
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => go()}>{t("common.retry")}</Button>
+      {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
+    </>
+  );
 }
 
 export function RotateWebhook() {
@@ -75,6 +84,7 @@ export function WhatsAppSettingsForm({ settings, version }: { settings: WhatsApp
           {(["mock", "panel", "off"] as const).map((p) => <option key={p} value={p}>{t(`wa.providers.${p}`)}</option>)}
         </Select>
       </Field>
+      {v.provider === "panel" ? <p className="text-sm text-muted-foreground">{t("wa.panel.approvedByMapping")}</p> : (
       <fieldset>
         <legend className="mb-1 text-sm font-semibold">{t("wa.approvedTemplates")}</legend>
         <div className="flex flex-wrap gap-x-4">
@@ -85,6 +95,7 @@ export function WhatsAppSettingsForm({ settings, version }: { settings: WhatsApp
           ))}
         </div>
       </fieldset>
+      )}
       <label className="inline-flex min-h-11 items-center gap-2"><Checkbox checked={v.bookingEnabled} onChange={(e) => setV({ ...v, bookingEnabled: e.target.checked })} />{t("wa.bookingEnabled")}</label>
       {v.provider === "mock" ? <label className="ml-4 inline-flex min-h-11 items-center gap-2"><Checkbox checked={v.mockDown} onChange={(e) => setV({ ...v, mockDown: e.target.checked })} />{t("wa.mockDown")}</label> : null}
       <Field id="wa-ips" label={t("wa.ipAllowlist")}><Input id="wa-ips" value={v.ipText} onChange={(e) => setV({ ...v, ipText: e.target.value })} /></Field>

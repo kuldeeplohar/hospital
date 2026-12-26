@@ -53,8 +53,10 @@ test("doctor: open patient from queue, write and sign a prescription", async ({ 
   await expect(page.getByText("Saved", { exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Sign prescription" }).click();
   await expect(page.getByText("Signed", { exact: true })).toBeVisible();
-  const pdf = await page.request.get(`${clinic("demo-small")}${await page.getByRole("link", { name: /PDF/ }).first().getAttribute("href")}`);
-  expect(pdf.headers()["content-type"]).toContain("application/pdf");
+  // Fetched inside the browser: it resolves *.localhost itself, while Node's DNS may not.
+  const href = (await page.getByRole("link", { name: /PDF/ }).first().getAttribute("href"))!;
+  const pdfType = await page.evaluate(async (u) => (await fetch(u)).headers.get("content-type") ?? "", href);
+  expect(pdfType).toContain("application/pdf");
 });
 
 test("owner: two-step setup, then today's dashboard (phone-friendly)", async ({ page }) => {

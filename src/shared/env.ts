@@ -55,6 +55,8 @@ const schema = z.object({
   // Video consultation: "" (off), "mock" (local test page) or "jitsi" (self-hosted Jitsi at VIDEO_JITSI_BASE_URL).
   VIDEO_PROVIDER: z.enum(["", "mock", "jitsi"]).optional().default(""),
   VIDEO_JITSI_BASE_URL: z.string().optional().default(""),
+  // White-label WhatsApp panel (Synqer API). Each clinic saves its own login on the WhatsApp screen.
+  WHATSAPP_PANEL_BASE_URL: z.url().optional().default("https://backend-v2.synqer.io"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
 });
 
@@ -70,6 +72,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   if (parsed.data.NODE_ENV === "production" && !parsed.data.S3_BUCKET) {
     throw new Error("Invalid environment configuration:\n  - S3_BUCKET: required in production");
+  }
+  if (parsed.data.NODE_ENV === "production" && !parsed.data.WHATSAPP_PANEL_BASE_URL.startsWith("https://")) {
+    throw new Error("Invalid environment configuration:\n  - WHATSAPP_PANEL_BASE_URL: must use https in production");
   }
   return parsed.data;
 }

@@ -1,9 +1,11 @@
-import type { WhatsAppProvider } from "@/integrations/whatsapp/provider";
+import type { SendResult, WhatsAppProvider } from "@/integrations/whatsapp/provider";
+import { mappedKeys } from "@/integrations/whatsapp/panel-mapping";
 import { renderTemplate, templateProblems, TEMPLATES, type TemplateKey } from "@/integrations/whatsapp/templates";
 import type { Actor } from "@/modules/core/domain/types";
 import type { CoreRepositories } from "@/modules/core/repositories/core.repository";
 import { limits } from "@/shared/config/limits";
-import { BlockedError } from "@/shared/errors";
+import { BlockedError, type AcknowledgedWarning } from "@/shared/errors";
+import { reasonsText, requireAcknowledged } from "@/shared/warnings";
 import type { UnitOfWork } from "@/shared/uow";
 import { MAX_SEND_ATTEMPTS, nextAttemptDelayMs, type OutboxRecord, type WhatsAppSettings } from "../domain/types";
 import type { WhatsAppRepository } from "../repositories/whatsapp.repository";
@@ -18,6 +20,11 @@ export interface RelayResult {
 }
 
 const E164 = /^\+[1-9]\d{7,14}$/;
+
+/** Codes meaning the message may already have reached the patient. */
+export const UNCERTAIN_CODES = ["SEND_UNCERTAIN", "UNKNOWN_DELIVERY"];
+/** Provider-account problems shown as a banner, with what staff should do. */
+export const ACCOUNT_PROBLEM_CODES = ["INSUFFICIENT_BALANCE", "PANEL_ACCOUNT_INACTIVE", "PANEL_LOGIN_FAILED", "PANEL_AUTH_FAILED", "PANEL_SENDER_NOT_CONFIGURED", "PANEL_ACCOUNT_NOT_FOUND"];
 
 /**
  * The outbox: messages are saved in the same transaction as the appointment,
@@ -75,7 +82,8 @@ export class MessagingService {
     if (p.type === "template" || (p.type === "document" && p.template)) {
       const key = p.type === "template" ? p.template : p.template!;
       const vars = (p.type === "template" ? p.variables : p.variables) ?? [];
-      if (!settings.approvedTemplates.includes(key)) return { code: "TEMPLATE_NOT_APPROVED", final: true };
+      const approved: string[] = settings.provider === "panel" ? mappedKeys(settings.panelTemplates) : settings.approvedTemplates;
+      if (!approved.includes(key)) return { code: settings.provider === "panel" ? "TEMPLATE_NOT_MAPPED" : "TEMPLATE_NOT_APPROVED", final: true };
       const problem = templateProblems(key, vars);
       if (problem) return { code: problem, final: true };
     }
@@ -132,15 +140,21 @@ export class MessagingService {
         else result.failed++;
         continue;
       }
-      let res;
+      let res: SendResult;
       try {
         res = await this.sendOne(m, provider);
       } catch {
-        res = { ok: false as const, retryable: true, errorCode: "PROVIDER_ERROR" };
+        // A provider without idempotency may have sent it: never resend blindly.
+        res = provider.capabilities().idempotentSend
+          ? { ok: false, retryable: true, errorCode: "PROVIDER_ERROR" }
+          : { ok: false, retryable: false, uncertain: true, errorCode: "SEND_UNCERTAIN" };
       }
       if (res.ok) {
-        await this.repos.whatsapp.markSent(m.id, res.providerMessageId, new Date());
+        await this.repos.whatsapp.markSent(m.id, res.providerMessageId, new Date(), res.costCentiPaise ?? null);
         result.sent++;
+      } else if (res.uncertain) {
+        await this.repos.whatsapp.markFailed(m.id, res.errorCode);
+        result.failed++;
       } else if (res.retryable) {
         await this.retryOrFail(m, now, res.errorCode, result);
       } else {
@@ -161,13 +175,20 @@ export class MessagingService {
     }
   }
 
+  accountProblem(now = new Date()) {
+    return this.repos.whatsapp.latestAccountProblem(ACCOUNT_PROBLEM_CODES, new Date(now.getTime() - 24 * 3_600_000));
+  }
+
   list(status?: OutboxRecord["status"], limit = 100) {
     return this.repos.whatsapp.list({ status, limit });
   }
 
-  async retry(actor: Actor, id: string) {
+  /** A message whose first send may have gone out needs staff to confirm they checked the provider report. */
+  async retry(actor: Actor, id: string, acknowledged: AcknowledgedWarning[] = []) {
+    const m = await this.repos.whatsapp.findOutbox(id);
+    const acks = m?.lastErrorCode && UNCERTAIN_CODES.includes(m.lastErrorCode) ? requireAcknowledged([{ code: "MAYBE_ALREADY_SENT", message: "w.whatsapp.maybeSent" }], acknowledged) : [];
     const ok = await this.repos.whatsapp.retry(id);
-    if (ok) await this.repos.audit.append(actor, { action: "whatsapp.retry", entity: "OutboxMessage", entityId: id });
+    if (ok) await this.repos.audit.append(actor, { action: "whatsapp.retry", entity: "OutboxMessage", entityId: id, reason: reasonsText(acks) });
     return ok;
   }
 

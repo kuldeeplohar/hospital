@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { panelTemplateMapSchema } from "@/integrations/whatsapp/panel-mapping";
 
 export interface OutboxRecord {
   id: string;
@@ -31,6 +32,10 @@ export const whatsappSettingsSchema = z.strictObject({
   credentialsLast4: z.string().max(4).nullable(),
   bookingEnabled: z.boolean(),
   mockDown: z.boolean(),
+  /** Panel provider: which approved panel template carries each of our messages. */
+  panelTemplates: panelTemplateMapSchema.default({}),
+  /** Masked panel login (for example "cl•••@example.com"); the login itself is only stored encrypted. */
+  credentialsHint: z.string().max(120).nullable().default(null),
 });
 export type WhatsAppSettings = z.output<typeof whatsappSettingsSchema>;
 
@@ -42,7 +47,16 @@ export const defaultWhatsAppSettings: WhatsAppSettings = {
   credentialsLast4: null,
   bookingEnabled: true,
   mockDown: false,
+  panelTemplates: {},
+  credentialsHint: null,
 };
+
+/** Shows enough of the panel login to recognise it. */
+export function maskLogin(username: string): string {
+  const [local = "", domain] = username.split("@");
+  const head = local.slice(0, 2);
+  return domain ? `${head}•••@${domain}`.slice(0, 120) : `${head}•••`;
+}
 
 /** STOP and BAND KARO stop non-essential messages at once. */
 export function isStopWord(text: string): boolean {

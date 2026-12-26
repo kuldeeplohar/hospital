@@ -55,7 +55,8 @@
     "of": "of",
     "none": "None",
     "change": "Change",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "branch": "Branch"
   },
   "brand": {
     "tagline": "Simple software for clinics and hospitals"
@@ -430,7 +431,26 @@
     "whatsapp": {
       "outsideWindow": "More than 24 hours since the patient's last message: only approved templates can be sent.",
       "notMock": "The test phone works only with the mock provider",
-      "rejected": "Webhook rejected: {reason}"
+      "rejected": "Webhook rejected: {reason}",
+      "audience": "Choose who should get it",
+      "authTemplate": "Login-code (authentication) templates cannot be used for campaigns",
+      "cardsUnsupported": "Carousel templates are not supported",
+      "noRecipients": "No patient has agreed to receive such messages yet",
+      "noTemplateList": "This provider cannot list approved templates",
+      "notCancellable": "This campaign can no longer be cancelled",
+      "notDraft": "Only a draft can be started",
+      "notRetryable": "This batch cannot be sent again",
+      "panelInactive": "The panel account is inactive or its plan has expired",
+      "panelLoginFailed": "The panel did not accept this email and password",
+      "panelTemplateMissing": "This template is not in the panel's approved list",
+      "panelUnreachable": "Could not reach the panel. Try again in a few minutes",
+      "paramCount": "Fill exactly one value for each {{n}} in the template",
+      "paramUnknown": "Unknown value chosen",
+      "schedulePast": "The send time is in the past",
+      "templateUnknown": "Unknown message",
+      "testFailed": "Not sent ({code})",
+      "testUncertain": "The panel did not answer clearly ({code}). Check the panel's report before trying again",
+      "tooManyRecipients": "More than {max} numbers. Narrow the audience"
     },
     "report": {
       "rangeTooLong": "Choose at most one year"
@@ -815,6 +835,11 @@
     },
     "store": {
       "groupDiffers": "Patient's recorded blood group is {patient}; this unit is {unit}."
+    },
+    "whatsapp": {
+      "campaignConfirm": "This will send to {count} patient number(s). Write why (for example \"health camp notice\") to confirm.",
+      "campaignConfirmCost": "This will send to {count} patient number(s), about {paise} paise at the last price. Write why to confirm.",
+      "maybeSent": "This message may already have reached the patient (the provider did not answer clearly). Check the panel's report first; sending again may send and charge twice."
     }
   },
   "rx": {
@@ -942,13 +967,13 @@
     "provider": "Provider",
     "providers": {
       "mock": "Mock (test screen)",
-      "panel": "White-label panel",
+      "panel": "WhatsApp panel (Synqer API)",
       "off": "Off"
     },
     "notSending": "Messages are not being sent",
     "reasons": {
-      "PANEL_API_DOCUMENT_NEEDED": "The white-label panel adapter needs the panel's API document before it can be connected. Messages are kept safely in the outbox. OPD and billing keep working.",
-      "WHATSAPP_OFF": "WhatsApp is switched off. Messages are kept in the outbox."
+      "WHATSAPP_OFF": "WhatsApp is switched off. Messages are kept in the outbox.",
+      "PANEL_CREDENTIALS_MISSING": "Save your WhatsApp panel login below. Until then messages wait safely in the outbox; OPD and billing keep working."
     },
     "noInbound": "This provider cannot forward incoming messages, so WhatsApp booking is off. Outgoing messages still work.",
     "noButtons": "This provider cannot show buttons; patients reply with numbers instead.",
@@ -972,7 +997,109 @@
     "clear": "Clear",
     "message": "Message",
     "typeHint": "Type hi to start",
-    "panelNote": "The panel adapter will be connected after we receive the panel's API document."
+    "panelNote": "Panel: sends approved templates only. Free-text replies, buttons and WhatsApp booking need a provider that forwards incoming messages.",
+    "spend": "{month}: {messages} message(s) handed to WhatsApp, {amount} charged by the provider.",
+    "account": {
+      "title": "WhatsApp provider account needs attention",
+      "INSUFFICIENT_BALANCE": "WhatsApp balance is too low. Recharge the panel; waiting messages will go out automatically.",
+      "PANEL_ACCOUNT_INACTIVE": "The panel account is inactive, its plan has expired or WhatsApp access is off. Contact the panel provider.",
+      "PANEL_LOGIN_FAILED": "The saved panel login no longer works. Save the correct email and password below.",
+      "PANEL_AUTH_FAILED": "The panel did not accept the login token. Save the login again below.",
+      "PANEL_SENDER_NOT_CONFIGURED": "The panel has no WhatsApp sender number configured. Ask the panel provider to finish the sender setup.",
+      "PANEL_ACCOUNT_NOT_FOUND": "The panel account was not found. Check the saved email."
+    },
+    "vars": {
+      "clinic": "Clinic name",
+      "doctor": "Doctor",
+      "dateTime": "Date and time",
+      "date": "Date",
+      "reference": "Reference",
+      "amount": "Amount",
+      "link": "Link",
+      "code": "Login code"
+    },
+    "panel": {
+      "title": "Panel login",
+      "loggedInAs": "Connected as",
+      "noLogin": "No panel login saved yet.",
+      "username": "Panel login email",
+      "password": "Panel password",
+      "passwordHint": "Stored encrypted. Never shown again.",
+      "saveLogin": "Check and save",
+      "loginSaved": "Login works and is saved. {count} approved template(s) found.",
+      "connected": "Connected. {count} approved template(s) found.",
+      "test": "Test connection",
+      "removeLogin": "Remove login",
+      "removeConfirm": "Messages will wait in the outbox until a login is saved again. Continue?",
+      "mappingTitle": "Which template sends which message",
+      "mappingHelp": "WhatsApp only allows templates approved in your panel. For each message pick the approved template and say which value goes in {{1}}, {{2}}… Hindi falls back to English if not set.",
+      "loadTemplates": "Load approved templates",
+      "reload": "Reload templates",
+      "noTemplates": "The panel has no approved templates yet. Create and get them approved in the panel first.",
+      "notMapped": "Not linked",
+      "panelTemplate": "Approved panel template",
+      "none": "— choose —",
+      "unmap": "Unlink",
+      "marketingForEssential": "This is a MARKETING template. Appointment and bill messages should use UTILITY templates (cheaper and not blocked by marketing limits).",
+      "approvedByMapping": "With the panel, a message is allowed once it is linked to an approved template above.",
+      "testSend": "Send test",
+      "testPhone": "Your mobile number",
+      "realCharge": "I understand this sends a real WhatsApp message and the panel may charge for it.",
+      "send": "Send",
+      "testQueued": "Accepted by the panel. Check your phone; delivery is confirmed in the panel's report."
+    },
+    "campaigns": {
+      "title": "Campaigns",
+      "description": "Send one approved template to patients who agreed to such messages.",
+      "consentRule": "Only patients whose latest marketing consent is \"yes\" and who have not replied STOP are included. Consent is checked again just before each batch is sent.",
+      "lastPrice": "Last price per message: {price}",
+      "new": "New campaign",
+      "list": "Campaigns",
+      "name": "Campaign name",
+      "nameHint": "For your reports only; patients do not see it.",
+      "template": "Template",
+      "noClinical": "Do not put any diagnosis, test or medicine in campaign values.",
+      "audience": "Who",
+      "allConsented": "Everyone who agreed",
+      "visitedWithin": "Seen in the last {months} months",
+      "allBranches": "All branches",
+      "count": "Count patients",
+      "countResult": "{count} patient number(s) will get this.",
+      "scheduleDate": "Send on",
+      "scheduleHint": "Leave empty to send as soon as it is started.",
+      "immediately": "As soon as started",
+      "saveDraft": "Save draft",
+      "summary": "Summary",
+      "recipients": "Numbers",
+      "queued": "Accepted",
+      "notQueued": "Not accepted",
+      "notQueuedShort": "not accepted",
+      "skipped": "Skipped (consent withdrawn)",
+      "cost": "Charged",
+      "queuedNote": "\"Accepted\" means the panel queued it; WhatsApp delivery is shown in the panel's campaign report.",
+      "batches": "Batches (up to 100 numbers each)",
+      "reference": "Panel reference",
+      "testTitle": "Send a test to yourself first",
+      "start": "Start campaign",
+      "startNow": "Start",
+      "cancel": "Cancel campaign",
+      "cancelConfirm": "Batches not yet sent will be stopped. Continue?",
+      "status": {
+        "DRAFT": "Draft",
+        "QUEUED": "Waiting",
+        "SENDING": "Sending",
+        "DONE": "Done",
+        "CANCELLED": "Cancelled"
+      },
+      "batch": {
+        "PENDING": "Waiting",
+        "SENDING": "Sending",
+        "SENT": "Sent",
+        "FAILED": "Failed",
+        "UNCERTAIN": "Result unknown",
+        "SKIPPED": "Skipped"
+      }
+    }
   },
   "site": {
     "staffLogin": "Staff login",

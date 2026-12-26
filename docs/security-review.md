@@ -42,7 +42,7 @@ Status: ✅ done and tested · ⚠️ done, not automatically tested · ❌ not 
 ## Secrets and logs
 - ✅ Env validated at start-up (`instrumentation.ts`, worker).
 - ✅ Client DB URLs encrypted with versioned AES-256-GCM keys; rotation supported (old versions stay readable).
-- ✅ WhatsApp credentials field encrypted, only last 4 shown (no panel credentials collected yet).
+- ✅ WhatsApp panel login (email and password) stored only encrypted (AES-256-GCM key ring); the screen shows a masked email; the password is never shown, logged or put in the audit log. The login is checked against the panel before it is saved. Panel tokens live only in process memory.
 - ✅ Logs redact names, phones, emails, message bodies, tokens, clinical text, DB URLs; inbound WhatsApp text deleted after processing.
 - ❌ Sentry SDK not wired (see operations guide).
 
@@ -50,6 +50,10 @@ Status: ✅ done and tested · ⚠️ done, not automatically tested · ❌ not 
 - ✅ Webhook: long random key, signature verification when supported, optional IP allowlist, body limit, duplicates ignored, rejections stored without text.
 - ✅ 24-hour window, approved templates, filled variables, consent, STOP/BAND KARO, no diagnosis or test names in text.
 - ✅ Outbox in the same transaction; SKIP LOCKED; never resends on unknown delivery.
+- ✅ Panel provider (Synqer API) has no idempotency key: a timeout, dropped connection or 5xx while sending is failed as SEND_UNCERTAIN and never resent automatically; staff must give a reason ("checked the panel report") before retrying. Only errors that prove nothing was queued (refused connection, 401/403, low balance, 502) are retried.
+- ✅ Provider error messages are matched to codes and never stored (they may echo numbers). Requests use `redirect: "error"`, a 20-second timeout and `https` in production (`WHATSAPP_PANEL_BASE_URL`).
+- ✅ Campaigns reach only numbers whose latest marketing consent is "yes" and that have not sent STOP; consent is checked again just before each batch. Login-code templates cannot be used for campaigns (database check). Staff confirm the count (and estimated cost) with a written reason; audited.
+- ✅ Automated tests use a fake panel; no test calls the real panel.
 
 ## Hospital modules (Phases 9–11)
 - ✅ One patient per bed and one active admission per patient: database exclusion constraint and partial unique index (parallel admission test).
@@ -87,6 +91,6 @@ Status: ✅ done and tested · ⚠️ done, not automatically tested · ❌ not 
 2. Wire error reporting (Sentry or similar) with the same scrubbing.
 3. Lawyer review of privacy policy and consent texts (the UI makes no legal-compliance claim).
 4. Accountant confirmation of tax rates and HSN/SAC codes (they are settings, not code).
-5. Panel provider API document, then build `PanelProvider`.
+5. Panel adapter is built from the provider's guide and Postman collection. Still to verify with a real panel account: one test message per template, the `queued`/`debited` fields, and whether authentication (OTP) templates with a copy-code button can be sent (the API takes no button values).
 6. ABDM sandbox credentials and official documentation, then the real ABDM adapter and its approval.
 7. Answers to `docs/hospital-workflow-questions.md` from a doctor, a nurse and a billing manager.

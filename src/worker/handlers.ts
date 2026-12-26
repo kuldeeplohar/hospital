@@ -30,6 +30,10 @@ export const tenantHandlers: Record<string, TenantJobHandler> = {
     const resolved = await resolveProvider(clientId, services);
     await services.messaging.relay(resolved.provider, now);
   },
+  "whatsapp.campaigns": async ({ clientId, services, now }) => {
+    const resolved = await resolveProvider(clientId, services);
+    await services.campaigns.processDue(resolved.provider, now);
+  },
   "whatsapp.reminders": async ({ services, now }) => {
     const list = await services.appointments.upcomingBetween(new Date(now.getTime() + 20 * 3_600_000), new Date(now.getTime() + 24 * 3_600_000));
     for (const a of list) await services.uow.run((r) => services.notifiers.reminder(r, a));
@@ -59,6 +63,7 @@ export const schedules: { job: string; cron: string }[] = [
   { job: "appointments.mark-no-show", cron: "*/30 * * * *" },
   { job: "whatsapp.process-inbound", cron: "* * * * *" },
   { job: "whatsapp.relay-outbox", cron: "* * * * *" },
+  { job: "whatsapp.campaigns", cron: "* * * * *" },
   { job: "whatsapp.reminders", cron: "5 * * * *" },
   { job: "whatsapp.follow-ups", cron: "0 9 * * *" },
   { job: "leads.review-requests", cron: "0 11 * * *" },

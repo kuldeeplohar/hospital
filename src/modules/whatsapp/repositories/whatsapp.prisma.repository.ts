@@ -35,8 +35,8 @@ export class PrismaWhatsAppRepository implements WhatsAppRepository {
     if (!rows.length) return [];
     return (await this.db.outboxMessage.findMany({ where: { id: { in: rows.map((r) => r.id) } } })).map(toOutbox);
   }
-  async markSent(id: string, providerMessageId: string, at: Date) {
-    await this.db.outboxMessage.updateMany({ where: { id, status: "SENDING" }, data: { status: "SENT", providerMessageId, sentAt: at, lockedUntil: null, lastErrorCode: null } });
+  async markSent(id: string, providerMessageId: string, at: Date, costCentiPaise?: number | null) {
+    await this.db.outboxMessage.updateMany({ where: { id, status: "SENDING" }, data: { status: "SENT", providerMessageId, sentAt: at, lockedUntil: null, lastErrorCode: null, costCentiPaise: costCentiPaise ?? null } });
   }
   async markRetry(id: string, nextAttemptAt: Date, errorCode: string) {
     await this.db.outboxMessage.updateMany({ where: { id, status: "SENDING" }, data: { status: "PENDING", nextAttemptAt, lastErrorCode: errorCode, lockedUntil: null } });
@@ -52,8 +52,21 @@ export class PrismaWhatsAppRepository implements WhatsAppRepository {
     const r = await this.db.outboxMessage.updateMany({ where: { id, status: "FAILED" }, data: { status: "PENDING", nextAttemptAt: new Date(), attempts: 0, lastErrorCode: null } });
     return r.count === 1;
   }
+  async findOutbox(id: string) {
+    const r = await this.db.outboxMessage.findUnique({ where: { id } });
+    return r ? toOutbox(r) : null;
+  }
   async list({ status, limit }: { status?: OutboxRecord["status"]; limit: number }) {
     return (await this.db.outboxMessage.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: limit })).map(toOutbox);
+  }
+
+  async latestAccountProblem(codes: string[], since: Date) {
+    const r = await this.db.outboxMessage.findFirst({ where: { lastErrorCode: { in: codes }, updatedAt: { gte: since }, status: { in: ["PENDING", "FAILED"] } }, orderBy: { updatedAt: "desc" }, select: { lastErrorCode: true, updatedAt: true } });
+    return r?.lastErrorCode ? { code: r.lastErrorCode, at: r.updatedAt } : null;
+  }
+  async outboxSpend(from: Date, to: Date) {
+    const r = await this.db.outboxMessage.aggregate({ where: { status: "SENT", sentAt: { gte: from, lt: to } }, _count: { _all: true }, _sum: { costCentiPaise: true } });
+    return { messages: r._count._all, costCentiPaise: r._sum.costCentiPaise ?? 0 };
   }
 
   async storeInbound(d: { providerEventId: string; fromPhone: string; kind: string; payload: unknown }) {

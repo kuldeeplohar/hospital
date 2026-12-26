@@ -85,7 +85,7 @@ const defs = [
     key: "whatsapp", number: 8, nameKey: "modules.whatsapp", dependsOn: ["appointments"],
     permissions: ["whatsapp.view", "whatsapp.manage", "whatsapp.takeover"],
     menu: [{ href: "/whatsapp", labelKey: "menu.whatsapp", icon: "MessageCircle", permission: "whatsapp.view" }],
-    routes: ["/whatsapp"], jobs: ["whatsapp.process-inbound", "whatsapp.relay-outbox", "whatsapp.reminders", "whatsapp.follow-ups"],
+    routes: ["/whatsapp"], jobs: ["whatsapp.process-inbound", "whatsapp.relay-outbox", "whatsapp.campaigns", "whatsapp.reminders", "whatsapp.follow-ups"],
   },
   {
     key: "website", number: 9, nameKey: "modules.website", dependsOn: ["schedule"],

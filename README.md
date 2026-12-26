@@ -100,6 +100,17 @@ See `docs/` for operations, security and the per-phase reports.
 
 Hospital workflow assumptions that a doctor, nurse and billing manager must confirm are in `docs/hospital-workflow-questions.md`.
 
+## WhatsApp panel (Synqer API)
+
+Set up per clinic on `/whatsapp` (permission `whatsapp.manage`). Full steps are in `docs/whatsapp-panel.md`.
+
+1. Choose provider **WhatsApp panel**, enter the panel login email and password. It is tested against the panel and saved only if it works (stored encrypted).
+2. **Load approved templates** and link each message (appointment confirmation, reminder, bill ready, login code…) to an approved panel template, choosing which value fills `{{1}}`, `{{2}}`…. Send a test to your own number.
+3. Run the worker (`npm run worker`). Messages leave from the outbox every minute; the provider's charge is saved per message and the month's total is shown on `/whatsapp`. Low balance, expired plan or a broken login shows a red banner.
+4. **Campaigns** (`/whatsapp/campaigns`): one approved template to patients who gave marketing consent and did not send STOP, in batches of 100, optionally scheduled.
+
+The panel sends templates only: WhatsApp booking, bot replies and staff free-text replies stay off with this provider. `WHATSAPP_PANEL_BASE_URL` (default `https://backend-v2.synqer.io`) sets the API origin.
+
 ## Patient app
 
 `https://<clinic host>/app` — patients sign in with a 6-digit code sent on WhatsApp to the number registered at the clinic, see family members on that number, upcoming appointments, signed prescriptions, approved lab reports and final bills (with the insurer's share shown apart). It can be installed to the home screen; the service worker keeps only an offline page. Codes need the WhatsApp outbox worker (`npm run worker`) and a configured WhatsApp provider; in development the mock provider shows messages on `/whatsapp/test-phone`.

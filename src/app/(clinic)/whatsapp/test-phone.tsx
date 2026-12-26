@@ -26,7 +26,10 @@ export function TestPhone() {
     const id = setTimeout(() => void load(), 0);
     return () => clearTimeout(id);
   }, [load]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [messages]);
+  useEffect(() => {
+    // Block body: newer browsers return a Promise from scrollIntoView, which React would call as a clean-up.
+    void end.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
 
   const send = (value: string, optionId?: string) =>
     start(async () => {

@@ -856,6 +856,8 @@ model OutboxMessage {
   nextAttemptAt     DateTime     @default(now())
   lastErrorCode     String?
   providerMessageId String?
+  /// What the provider charged, in 1/100 paise (₹0.25 = 2500), when it reports it.
+  costCentiPaise    Int?
   dedupeKey         String       @unique
   lockedUntil       DateTime?
   sentAt            DateTime?
@@ -1905,4 +1907,91 @@ model VideoRoom {
   expiresAt     DateTime  @db.Timestamptz(3)
   createdBy     String
   createdAt     DateTime  @default(now())
+}
+
+enum CampaignStatus {
+  DRAFT
+  QUEUED
+  SENDING
+  DONE
+  CANCELLED
+}
+
+enum CampaignBatchStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  UNCERTAIN
+  SKIPPED
+}
+
+/// One approved template sent to patients who agreed to such messages (marketing consent, not opted out).
+model WhatsAppCampaign {
+  id                 String                      @id @default(uuid()) @db.Uuid
+  branchId           String?                     @db.Uuid
+  name               String
+  providerTemplateId String
+  templateName       String
+  templateLanguage   String
+  templateCategory   String
+  templateBody       String
+  bodyParams         Json                        @default("[]")
+  audience           Json                        @default("{}")
+  status             CampaignStatus              @default(DRAFT)
+  scheduledAt        DateTime?
+  recipientCount     Int                         @default(0)
+  skippedCount       Int                         @default(0)
+  queuedCount        Int                         @default(0)
+  unqueuedCount      Int                         @default(0)
+  costCentiPaise     Int                         @default(0)
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  cancelledAt        DateTime?
+  createdBy          String
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  version            Int                         @default(0)
+  recipients         WhatsAppCampaignRecipient[]
+  batches            WhatsAppCampaignBatch[]
+
+  @@index([status, scheduledAt])
+}
+
+model WhatsAppCampaignRecipient {
+  id         String           @id @default(uuid()) @db.Uuid
+  campaignId String           @db.Uuid
+  campaign   WhatsAppCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  patientId  String?          @db.Uuid
+  phone      String
+  batchNo    Int
+  /// PENDING, SUBMITTED (handed to the provider) or SKIPPED (consent withdrawn before sending).
+  status     String           @default("PENDING")
+  createdAt  DateTime         @default(now())
+
+  @@unique([campaignId, phone])
+  @@index([campaignId, batchNo])
+}
+
+model WhatsAppCampaignBatch {
+  id             String              @id @default(uuid()) @db.Uuid
+  campaignId     String              @db.Uuid
+  campaign       WhatsAppCampaign    @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  batchNo        Int
+  status         CampaignBatchStatus @default(PENDING)
+  contactCount   Int
+  queued         Int?
+  unqueued       Int?
+  costCentiPaise Int?
+  providerRef    String?
+  errorCode      String?
+  attempts       Int                 @default(0)
+  nextAttemptAt  DateTime            @default(now())
+  lockedUntil    DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([campaignId, batchNo])
+  @@index([status, nextAttemptAt])
 }

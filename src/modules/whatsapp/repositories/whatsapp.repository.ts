@@ -28,13 +28,18 @@ export interface WhatsAppRepository {
   enqueue(data: NewOutbox): Promise<{ id: string | null; duplicate: boolean }>;
   /** Claims due messages with FOR UPDATE SKIP LOCKED, so two workers never take the same one. */
   claimDue(now: Date, limit: number, lockSeconds: number): Promise<OutboxRecord[]>;
-  markSent(id: string, providerMessageId: string, at: Date): Promise<void>;
+  markSent(id: string, providerMessageId: string, at: Date, costCentiPaise?: number | null): Promise<void>;
   markRetry(id: string, nextAttemptAt: Date, errorCode: string): Promise<void>;
   markFailed(id: string, errorCode: string): Promise<void>;
   /** SENDING rows whose lock expired: the send result is unknown, so they are failed for staff review (never resent automatically). */
   failStaleSending(now: Date): Promise<number>;
   retry(id: string): Promise<boolean>;
+  findOutbox(id: string): Promise<OutboxRecord | null>;
   list(params: { status?: OutboxRecord["status"]; limit: number }): Promise<OutboxRecord[]>;
+  /** The newest provider-account problem (balance, plan, login) seen since `since`, if any. */
+  latestAccountProblem(codes: string[], since: Date): Promise<{ code: string; at: Date } | null>;
+  /** Messages sent and what the provider charged between two instants (outbox only). */
+  outboxSpend(from: Date, to: Date): Promise<{ messages: number; costCentiPaise: number }>;
 
   storeInbound(data: { providerEventId: string; fromPhone: string; kind: string; payload: unknown }): Promise<{ id: string; duplicate: boolean }>;
   rejectInbound(data: { providerEventId: string; reason: string }): Promise<void>;

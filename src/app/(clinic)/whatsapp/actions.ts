@@ -41,8 +41,8 @@ export const testMessagesAction = clinicAction("whatsapp.test.list", { permissio
   return rows.map((r) => ({ id: r.id, direction: r.direction, body: r.body, at: r.createdAt.toISOString() }));
 });
 
-export const retryOutboxAction = clinicAction("whatsapp.retry", { permission: "whatsapp.manage", schema: z.strictObject({ id: f.uuid() }) }, async (input, ctx) => {
-  await ctx.services.messaging.retry(ctx.actor, input.id);
+export const retryOutboxAction = clinicAction("whatsapp.retry", { permission: "whatsapp.manage", schema: z.strictObject({ id: f.uuid(), acknowledged: f.acknowledgedWarnings() }) }, async (input, ctx) => {
+  await ctx.services.messaging.retry(ctx.actor, input.id, input.acknowledged);
   revalidatePath("/whatsapp");
   return { ok: true };
 });
@@ -66,11 +66,11 @@ export const endTakeoverAction = clinicAction("whatsapp.takeover.end", { permiss
   return { ok: true };
 });
 
-const settingsInput = whatsappSettingsSchema.omit({ credentialsEncrypted: true, credentialsLast4: true }).extend({ version: z.number().int().min(0) });
+const settingsInput = whatsappSettingsSchema.omit({ credentialsEncrypted: true, credentialsLast4: true, credentialsHint: true, panelTemplates: true }).extend({ version: z.number().int().min(0) });
 export const saveWhatsAppSettingsAction = clinicAction("whatsapp.settings", { permission: "whatsapp.manage", schema: settingsInput }, async (input, ctx) => {
   const { version, ...rest } = input;
   const current = await ctx.services.whatsappSettings();
-  const value = { ...rest, credentialsEncrypted: current.credentialsEncrypted, credentialsLast4: current.credentialsLast4 };
+  const value = { ...rest, credentialsEncrypted: current.credentialsEncrypted, credentialsLast4: current.credentialsLast4, credentialsHint: current.credentialsHint, panelTemplates: current.panelTemplates };
   await ctx.services.uow.run(async (r) => {
     await r.settings.set("whatsapp", value, ctx.actor.id, version);
     await r.audit.append(ctx.actor, { action: "whatsapp.settings", entity: "Setting", entityId: "whatsapp", before: { ...current, credentialsEncrypted: undefined }, after: { ...value, credentialsEncrypted: undefined } });
