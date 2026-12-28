@@ -66,7 +66,7 @@ export async function uploadPatientFileAction(formData: FormData) {
       const checked = await checkUpload(new Uint8Array(await file.arrayBuffer()));
       if (input.kind === "PHOTO" && checked.mimeType === "application/pdf") throw new ValidationError({ file: ["v.file.type"] });
       const key = objectKey(ctx.tenant.client.id, input.kind === "PHOTO" ? "photos" : "documents", checked.extension);
-      await storage().put(key, checked.bytes, checked.mimeType);
+      await storage(ctx.tenant.db).put(key, checked.bytes, checked.mimeType);
       if (input.kind === "PHOTO") await ctx.services.patients.setPhoto(ctx.actor, input.patientId, key);
       else
         await ctx.services.patients.addDocument(ctx.actor, {
@@ -83,5 +83,5 @@ export async function uploadPatientFileAction(formData: FormData) {
 export const documentLinkAction = clinicAction("patient.document.link", { permission: "patient.documents", schema: z.strictObject({ documentId: f.uuid() }), write: false }, async (input, ctx) => {
   const doc = await ctx.services.patients.logDocumentView(ctx.actor, input.documentId);
   if (!doc) throw new NotFoundError("document");
-  return { url: await storage().signedUrl(doc.fileKey, SIGNED_URL_TTL_SECONDS, doc.fileName) };
+  return { url: await storage(ctx.tenant.db).signedUrl(doc.fileKey, SIGNED_URL_TTL_SECONDS, doc.fileName) };
 });

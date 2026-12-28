@@ -83,7 +83,7 @@ export async function radiologyUploadAction(formData: FormData) {
     if (!(file instanceof File)) throw new ValidationError({ file: ["v.file.empty"] });
     const checked = await checkUpload(new Uint8Array(await file.arrayBuffer()), { allowed: ["image/jpeg", "image/png", "image/webp", "application/pdf", "application/dicom"], maxBytes: limits.dicom.maxBytes });
     const key = objectKey(ctx.tenant.client.id, "radiology", checked.extension);
-    await storage().put(key, checked.bytes, checked.mimeType);
+    await storage(ctx.tenant.db).put(key, checked.bytes, checked.mimeType);
     await ctx.services.radiology.addFile(ctx.actor, { orderId: input.orderId, fileKey: key, fileName: file.name.slice(0, 120).replace(/[^\w.\- ]/g, "_"), mimeType: checked.mimeType, sizeBytes: checked.bytes.byteLength });
     revalidatePath("/radiology");
     return { ok: true };

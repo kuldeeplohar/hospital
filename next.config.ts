@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   // Dev logging of Server Function arguments would print passwords and patient details to the terminal.
   logging: { serverFunctions: false },
   output: "standalone",
+  // Dev only: extra hostnames (e.g. a demo tunnel) allowed to load dev assets. Comma separated, no scheme.
+  allowedDevOrigins: (process.env.DEV_ALLOWED_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean),
   serverExternalPackages: ["pg", "pg-boss", "playwright-core", "sharp", "@prisma/client", "@prisma/adapter-pg", "embedded-postgres"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },

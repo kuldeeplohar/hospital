@@ -1995,3 +1995,16 @@ model WhatsAppCampaignBatch {
   @@unique([campaignId, batchNo])
   @@index([status, nextAttemptAt])
 }
+
+// =====================================================================
+// Files (uploads: patient documents and photos, radiology images). Kept in the
+// client's own database, so its backup holds its files too. No outside storage.
+// =====================================================================
+
+model StoredFile {
+  key       String   @id
+  mimeType  String
+  sizeBytes Int
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}

@@ -39,7 +39,10 @@ async function load(clientRow: (ClientRecord & { dbUrlEncrypted: string }) | nul
 
 export async function resolveTenantByHost(hostHeader: string | null): Promise<ResolvedTenant | null> {
   const repos = createControlRepositories(controlDb());
-  if (env().SINGLE_TENANT) return load(await repos.clients.firstActive());
+  if (env().SINGLE_TENANT) {
+    const slug = env().SINGLE_TENANT_SLUG;
+    return load(await (slug ? repos.clients.findBySlug(slug) : repos.clients.firstActive()));
+  }
   const kind = classifyHost(hostHeader);
   if (kind.kind !== "client") return null;
   return load(await repos.clients.findByHostname(kind.hostname));

@@ -14,7 +14,7 @@ Health checks: `GET /api/health` (liveness), `GET /api/health?ready=1` (database
 
 - Server: any Linux VM or container service in **ap-south-1 (Mumbai) / ap-south-2 (Hyderabad)** or an Indian data centre.
 - Database: managed PostgreSQL 16+ in the same region, with `btree_gist` and `pg_trgm` extensions allowed, automatic daily backups and point-in-time recovery switched on.
-- Storage: a **private** S3 bucket in the same region (block all public access, default encryption on).
+- Files: stored in each client's own database (table `StoredFile`), so no S3 bucket is needed and the database backup covers files. Plan disk for them: uploads are up to 10 MB each (radiology up to the server-action body limit).
 - TLS: terminate HTTPS at the load balancer; wildcard certificate for `*.your-domain` plus each custom clinic domain. Set `TRUST_PROXY=true` only behind that proxy.
 - DNS: `your-domain` (marketing), `admin.your-domain` (super admin), `*.your-domain` (clinics).
 

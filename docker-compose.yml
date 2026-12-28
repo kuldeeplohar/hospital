@@ -1,5 +1,5 @@
 # Development stack for Windows (Docker Desktop), macOS and Linux.
-#   docker compose up -d db minio
+#   docker compose up -d db
 #   npm run setup:dev && npm run dev
 # or run everything in containers:
 #   docker compose up --build
@@ -15,15 +15,6 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       retries: 20
-
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: setu-dev
-      MINIO_ROOT_PASSWORD: setu-dev-secret
-    ports: ["9000:9000", "9001:9001"]
-    volumes: [miniodata:/data]
 
   migrate:
     build: { context: ., target: worker }
@@ -41,7 +32,6 @@ services:
     environment:
       CONTROL_DATABASE_URL: postgresql://postgres:postgres@db:5432/setu_control
       TENANT_DATABASE_ADMIN_URL: postgresql://postgres:postgres@db:5432/postgres
-      S3_ENDPOINT: http://minio:9000
     ports: ["3000:3000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -52,11 +42,9 @@ services:
     environment:
       CONTROL_DATABASE_URL: postgresql://postgres:postgres@db:5432/setu_control
       TENANT_DATABASE_ADMIN_URL: postgresql://postgres:postgres@db:5432/postgres
-      S3_ENDPOINT: http://minio:9000
     restart: unless-stopped
     depends_on:
       migrate: { condition: service_completed_successfully }
 
 volumes:
   pgdata:
-  miniodata:

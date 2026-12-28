@@ -42,7 +42,9 @@ npm run setup:dev            # control DB migrations + demo clients
 npm run dev                  # http://localhost:3000
 ```
 
-With Docker Desktop: `docker compose up -d db minio`, then the same `npm run setup:dev` and `npm run dev`.
+Uploaded files (patient documents, photos, radiology images) are stored in each client's own database (table `StoredFile`). There is no S3 or other outside storage, so a client's database backup holds its files too.
+
+With Docker Desktop: `docker compose up -d db`, then the same `npm run setup:dev` and `npm run dev`.
 
 Open:
 - `http://admin.localhost:3000` — super admin (`superadmin@clinicsetu.test`)
@@ -128,7 +130,7 @@ Multi-branch, video and ABDM belong to the opt-in **extensions** module (switch 
 
 ```powershell
 npm run build
-$env:S3_BUCKET="unused-local-benchmark"; npx next start -p 3100
+npx next start -p 3100
 npm run load-test -- --base http://demo-small.localhost:3100 --seconds 20 --concurrency 20
 ```
 

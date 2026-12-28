@@ -58,7 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     await services.repos.lab.recordDelivery("RADIOLOGY", id, "LINK", "system:doc-link");
     pdf = await renderPdf(radiologyReportHtml(o, clinic, patient));
   } else {
-    pdf = await storage().get(res.fileKey);
+    pdf = await storage(tenant.db).get(res.fileKey);
   }
   return new Response(new Uint8Array(pdf), {
     headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${res.fileName.replace(/[^\w.-]/g, "_")}"`, "Cache-Control": "no-store" },

@@ -33,11 +33,6 @@ const schema = z.object({
   TENANT_DATABASE_ADMIN_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   ENCRYPTION_KEYS: encryptionKeys,
-  S3_ENDPOINT: z.string().optional().default(""),
-  S3_REGION: z.string().optional().default("ap-south-1"),
-  S3_BUCKET: z.string().optional().default(""),
-  S3_ACCESS_KEY_ID: z.string().optional().default(""),
-  S3_SECRET_ACCESS_KEY: z.string().optional().default(""),
   SMTP_HOST: z.string().optional().default(""),
   SMTP_PORT: z.coerce.number().int().optional().default(587),
   SMTP_USER: z.string().optional().default(""),
@@ -45,13 +40,14 @@ const schema = z.object({
   MAIL_FROM: z.string().optional().default(""),
   SENTRY_DSN: z.string().optional().default(""),
   SINGLE_TENANT: boolString,
+  // With SINGLE_TENANT: which client to serve (slug). Empty = the oldest client.
+  SINGLE_TENANT_SLUG: z.string().optional().default(""),
   // Extra hostnames (custom client domains) that Better Auth may accept.
   AUTH_ALLOWED_HOSTS: z.string().optional().default(""),
   // Max open tenant pools in one process and connections per pool.
   TENANT_POOL_MAX: z.coerce.number().int().min(1).max(500).default(50),
   TENANT_POOL_CONNECTIONS: z.coerce.number().int().min(1).max(50).default(5),
   TENANT_POOL_IDLE_MS: z.coerce.number().int().min(10_000).default(300_000),
-  LOCAL_STORAGE_DIR: z.string().optional().default("storage-local"),
   // Video consultation: "" (off), "mock" (local test page) or "jitsi" (self-hosted Jitsi at VIDEO_JITSI_BASE_URL).
   VIDEO_PROVIDER: z.enum(["", "mock", "jitsi"]).optional().default(""),
   VIDEO_JITSI_BASE_URL: z.string().optional().default(""),
@@ -69,9 +65,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (!parsed.success) {
     const problems = parsed.error.issues.map((i) => `  - ${i.path.join(".") || "env"}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${problems.join("\n")}`);
-  }
-  if (parsed.data.NODE_ENV === "production" && !parsed.data.S3_BUCKET) {
-    throw new Error("Invalid environment configuration:\n  - S3_BUCKET: required in production");
   }
   if (parsed.data.NODE_ENV === "production" && !parsed.data.WHATSAPP_PANEL_BASE_URL.startsWith("https://")) {
     throw new Error("Invalid environment configuration:\n  - WHATSAPP_PANEL_BASE_URL: must use https in production");
