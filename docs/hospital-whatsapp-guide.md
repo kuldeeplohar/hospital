@@ -159,6 +159,70 @@ Campaign banate samay {{1}} aur {{2}} ki value aap khud likhte hain (jaise "City
 
 > **Bhasha:** abhi Clinic Setu ke saare automatic message English wali row se jaate hain, aur Hindi row na ho to English wala template use hota hai. Isliye har message ki **English row zaroor jodein**. Template ka text aap Hinglish ya Hindi mein likh sakte hain; isse kuch nahi bigadta.
 
+### 3.4 English aur Hindi (Devanagari) templates
+
+Panel mein har ek ko do baar banaiye: naam ke aage `_en` (Language: English) aur `_hi` (Language: Hindi). Category sabki **UTILITY**.
+Clinic Setu mein jodte samay `{{1}}`, `{{2}}`… par neeche likhi value chuniye. Dono bhasha mein kram ek hi hai.
+
+**1. `appointment_confirmation`**: {{1}} Clinic name, {{2}} Doctor, {{3}} Date and time, {{4}} Reference
+```
+Hello! Your appointment at {{1}} with {{2}} is confirmed for {{3}}. Booking reference: {{4}}. Please arrive 10 minutes early.
+```
+```
+नमस्ते! {{1}} में {{2}} के साथ आपका अपॉइंटमेंट {{3}} के लिए बुक हो गया है। बुकिंग नंबर: {{4}}। कृपया समय से 10 मिनट पहले आएँ।
+```
+Namoona: `Ganga Care Hospital`, `Dr. Mehta`, `27 Dec 2026, 10:30 AM`, `APT-1024`
+
+**2. `appointment_reminder`**: {{1}} Clinic name, {{2}} Doctor, {{3}} Date and time
+```
+Hello! This is a reminder of your appointment at {{1}} with {{2}} on {{3}}. If you cannot come, please inform us.
+```
+```
+नमस्ते! याद दिला रहे हैं कि {{1}} में {{2}} के साथ आपका अपॉइंटमेंट {{3}} को है। न आ सकें तो कृपया हमें बता दें।
+```
+
+**3. `appointment_cancelled`**: {{1}} Clinic name, {{2}} Date and time
+```
+Hello! Your appointment at {{1}} on {{2}} has been cancelled. Please contact us to book a new time.
+```
+```
+नमस्ते! {{1}} में {{2}} का आपका अपॉइंटमेंट रद्द हो गया है। नया समय लेने के लिए कृपया हमसे संपर्क करें।
+```
+
+**4. `follow_up_reminder`**: {{1}} Clinic name, {{2}} Doctor, {{3}} Date
+```
+Hello! Message from {{1}}: {{2}} has asked you to visit again on {{3}}. Please call us to book your appointment.
+```
+```
+नमस्ते! {{1}} से संदेश: {{2}} ने आपको {{3}} को दोबारा दिखाने के लिए बुलाया है। अपॉइंटमेंट के लिए कृपया हमें कॉल करें।
+```
+
+**5. `bill_ready`**: {{1}} Clinic name, {{2}} Amount, {{3}} Link
+```
+Hello! Your bill from {{1}} for {{2}} is ready. You can view it here: {{3}} Thank you.
+```
+```
+नमस्ते! {{1}} में आपका {{2}} का बिल तैयार है। बिल देखने के लिए यह लिंक खोलें: {{3}} धन्यवाद।
+```
+
+**6. `prescription_ready`**: {{1}} Clinic name, {{2}} Link
+```
+Hello! Your prescription from {{1}} is ready. Open it here: {{2}} You will need your date of birth to open it.
+```
+```
+नमस्ते! {{1}} में आपका पर्चा तैयार है। यह लिंक खोलें: {{2}} खोलने के लिए अपनी जन्म तारीख डालनी होगी।
+```
+
+**7. `report_ready`**: {{1}} Clinic name, {{2}} Link
+```
+Hello! Your report from {{1}} is ready. Open it here: {{2}} You will need your date of birth to open it.
+```
+```
+नमस्ते! {{1}} में आपकी रिपोर्ट तैयार है। यह लिंक खोलें: {{2}} खोलने के लिए अपनी जन्म तारीख डालनी होगी।
+```
+
+> **Hindi message bhejne hain?** Abhi system har message ke liye English row hi use karta hai. Agar sab patients ko Hindi mein bhejna hai, to Clinic Setu ki **English row mein `_hi` wala template** chun lijiye. Kram (`{{1}}`, `{{2}}`…) dono mein ek hi hai, isliye kuch aur badalna nahi padega.
+
 ---
 
 ## 4. Clinic Setu mein jodna

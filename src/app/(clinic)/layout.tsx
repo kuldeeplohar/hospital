@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { MODULES } from "@/modules/registry";
 import { brand } from "@/shared/config/brand";
-import { loadClinicContext } from "@/shared/auth/context";
+import { loadClinicContext, requestMeta } from "@/shared/auth/context";
 import { failureElement } from "@/shared/auth/page";
 import { getT } from "@/shared/i18n/server";
+import { homePathForHost } from "@/shared/tenancy/home";
 import { AppNav, type NavItem } from "@/shared/ui/app-nav";
 import { Button } from "@/shared/ui/button";
 import { IdleLock } from "@/shared/ui/idle-lock";
@@ -15,6 +17,8 @@ import { signOutAction } from "../(auth)/actions";
 import { BranchSwitcher } from "./settings/branches/branch-client";
 
 export default async function ClinicLayout({ children }: { children: ReactNode }) {
+  // Clinic pages do not exist on the admin host: send platform users to their console instead of "clinic not found".
+  if (homePathForHost((await requestMeta()).host) === "/admin") redirect("/admin");
   const loaded = await loadClinicContext();
   if (!loaded.ok) return <main id="main" className="p-6">{failureElement(loaded.failure)}</main>;
   const { ctx } = loaded;

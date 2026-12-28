@@ -5,6 +5,7 @@ import { changePasswordSchema, enableTwoFactorSchema, totpSchema } from "@/modul
 import type { ActionResult } from "@/shared/action-result";
 import { auth } from "@/shared/auth/auth";
 import { currentSession, requestMeta } from "@/shared/auth/context";
+import { homePathForHost } from "@/shared/tenancy/home";
 import { zodFieldErrors } from "@/shared/validation/fields";
 import { z } from "zod";
 
@@ -28,13 +29,13 @@ export async function startTwoFactorAction(raw: unknown): Promise<ActionResult<{
   }
 }
 
-export async function confirmTwoFactorAction(raw: unknown): Promise<ActionResult<{ done: true }>> {
+export async function confirmTwoFactorAction(raw: unknown): Promise<ActionResult<{ done: true; redirectTo: string }>> {
   const meta = await requestMeta();
   const parsed = totpSchema.safeParse(raw);
   if (!parsed.success) return fail("VALIDATION_FAILED", "errors.validation", meta.requestId, zodFieldErrors(parsed.error));
   try {
     await auth().api.verifyTOTP({ body: { code: parsed.data.code }, headers: await headers() });
-    return { ok: true, data: { done: true } };
+    return { ok: true, data: { done: true, redirectTo: homePathForHost(meta.host) } };
   } catch {
     return fail("INVALID_CODE", "auth.invalidCode", meta.requestId, { code: ["auth.invalidCode"] });
   }

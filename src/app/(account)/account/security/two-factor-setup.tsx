@@ -19,11 +19,11 @@ export function TwoFactorSetup() {
     action: (v) => startTwoFactorAction(v),
     onSuccess: (d) => setSetup(d),
   });
-  const confirm = useActionForm<{ code: string }, { done: true }>({
+  const confirm = useActionForm<{ code: string }, { done: true; redirectTo: string }>({
     schema: totpSchema,
     defaultValues: { code: "" },
     action: (v) => confirmTwoFactorAction(v),
-    onSuccess: () => router.replace("/dashboard"),
+    onSuccess: (d) => router.replace(d.redirectTo),
   });
   if (!setup) {
     return (
