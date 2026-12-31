@@ -22,6 +22,7 @@
     "db:local": "tsx scripts/local-postgres.ts",
     "db:diff": "tsx --conditions=react-server scripts/db-diff.ts",
     "control:migrate": "tsx --conditions=react-server scripts/control-migrate.ts",
+    "platform:super-admin": "tsx --conditions=react-server scripts/create-super-admin.ts",
     "tenant:create": "tsx --conditions=react-server scripts/tenant-create.ts",
     "tenant:migrate": "tsx --conditions=react-server scripts/tenant-migrate.ts",
     "tenant:export": "tsx --conditions=react-server scripts/tenant-export.ts",

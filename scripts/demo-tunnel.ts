@@ -7,23 +7,24 @@
  *   npm run demo -- demo-small    -> another client, by slug
  *
  * Starts local PostgreSQL (unless it already runs), the tunnel, the web app
- * and the worker. Writes .env.local with the tunnel address; Ctrl+C stops
- * everything it started and removes that .env.local, so *.localhost works again.
+ * and the worker, and hands the tunnel address to the web app and the worker
+ * directly (no file is written). Ctrl+C stops everything it started; plain
+ * `npm run dev` on *.localhost is unaffected.
  *
- * Needs cloudflared once:  winget install --id Cloudflare.cloudflared -e
+ * Needs cloudflared once: winget install --id Cloudflare.cloudflared -e,
+ * or its official .exe saved as .tools/cloudflared.exe (git-ignored).
  */
 import "./_env";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import net from "node:net";
 import pg from "pg";
 
 const slug = process.argv[2] ?? "demo-hospital";
-const ENV_LOCAL = ".env.local";
-const BACKUP = ".env.local.before-demo";
-const MARK = "# Written by `npm run demo`. Removed again when the demo stops.";
 const isWin = process.platform === "win32";
 const children: { name: string; proc: ChildProcess }[] = [];
+// A copy kept inside the project wins; otherwise the one on PATH.
+const CLOUDFLARED = existsSync(".tools/cloudflared.exe") ? ".tools/cloudflared.exe" : "cloudflared";
 let stopping = false;
 
 function say(message: string) {
@@ -41,13 +42,14 @@ function portOpen(port: number): Promise<boolean> {
   });
 }
 
-function start(name: string, command: string, args: string[], onLine?: (line: string) => void): ChildProcess {
+function start(name: string, command: string, args: string[], extraEnv: Record<string, string> = {}): ChildProcess {
   // npm is a .cmd file on Windows and needs a shell; cloudflared is a plain .exe.
-  const proc = spawn(command, args, { shell: isWin && command === "npm", stdio: ["ignore", "pipe", "pipe"] });
+  // Values from .env are already in process.env (loaded above), and Next.js never overrides a set
+  // variable, so demo settings must be passed here rather than through .env.local.
+  const proc = spawn(command, args, { shell: isWin && command === "npm", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...extraEnv } });
   const relay = (chunk: Buffer) => {
     for (const line of chunk.toString().split(/\r?\n/)) {
       if (!line.trim()) continue;
-      onLine?.(line);
       if (name !== "tunnel") console.log(`[${name}] ${line}`);
     }
   };
@@ -100,23 +102,6 @@ function tunnelUrl(proc: ChildProcess): Promise<string> {
   });
 }
 
-function writeEnvLocal(url: string) {
-  if (existsSync(ENV_LOCAL) && !readFileSync(ENV_LOCAL, "utf8").startsWith(MARK)) {
-    renameSync(ENV_LOCAL, BACKUP);
-    say(`Your own ${ENV_LOCAL} was moved to ${BACKUP}; it is put back when the demo stops.`);
-  }
-  const host = new URL(url).host;
-  writeFileSync(
-    ENV_LOCAL,
-    [MARK, `APP_URL=${url}`, "SINGLE_TENANT=true", `SINGLE_TENANT_SLUG=${slug}`, `DEV_ALLOWED_ORIGINS=${host}`, ""].join("\n"),
-  );
-}
-
-function restoreEnvLocal() {
-  if (existsSync(ENV_LOCAL) && readFileSync(ENV_LOCAL, "utf8").startsWith(MARK)) rmSync(ENV_LOCAL);
-  if (existsSync(BACKUP) && !existsSync(ENV_LOCAL)) renameSync(BACKUP, ENV_LOCAL);
-}
-
 async function stop(code: number) {
   if (stopping) return;
   stopping = true;
@@ -129,14 +114,13 @@ async function stop(code: number) {
     if (isWin) spawnSync("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { stdio: "ignore" });
     else proc.kill("SIGINT");
   }
-  restoreEnvLocal();
   say("Demo stopped. The public link no longer works.");
   process.exit(code);
 }
 
 async function main() {
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`"${slug}" is not a client slug (example: demo-hospital).`);
-  if (spawnSync("cloudflared", ["--version"], { stdio: "ignore" }).status !== 0) {
+  if (spawnSync(CLOUDFLARED, ["--version"], { stdio: "ignore" }).status !== 0) {
     throw new Error("cloudflared is not installed. Run once:  winget install --id Cloudflare.cloudflared -e  then open a new terminal.");
   }
   if (await portOpen(3000)) throw new Error("Port 3000 is already in use. Stop the other `npm run dev` first.");
@@ -153,12 +137,12 @@ async function main() {
   await waitFor("PostgreSQL", databaseReady, 90_000);
 
   say("Opening the Cloudflare tunnel...");
-  const url = await tunnelUrl(start("tunnel", "cloudflared", ["tunnel", "--no-autoupdate", "--url", "http://localhost:3000"]));
-  writeEnvLocal(url);
+  const url = await tunnelUrl(start("tunnel", CLOUDFLARED, ["tunnel", "--no-autoupdate", "--url", "http://localhost:3000"]));
+  const demoEnv = { APP_URL: url, SINGLE_TENANT: "true", SINGLE_TENANT_SLUG: slug, DEV_ALLOWED_ORIGINS: new URL(url).host };
 
   say("Starting the web app and the worker...");
-  start("web", "npm", ["run", "dev"]);
-  start("worker", "npm", ["run", "worker"]);
+  start("web", "npm", ["run", "dev"], demoEnv);
+  start("worker", "npm", ["run", "worker"], demoEnv);
   await waitFor("Web app", async () => (await fetch("http://localhost:3000/api/health").catch(() => null))?.ok === true, 180_000);
 
   say("Preparing the first pages (first open is slow otherwise)...");

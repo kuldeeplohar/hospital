@@ -4,6 +4,7 @@ node_modules
 .data
 storage-local
 handover
+.tools
 coverage
 playwright-report
 test-results

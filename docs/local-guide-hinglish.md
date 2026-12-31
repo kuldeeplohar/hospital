@@ -38,11 +38,11 @@ winget install --id Cloudflare.cloudflared -e
 npm run demo
 ```
 
-- Yeh khud database, Cloudflare link, website aur worker chalata hai, aur `.env.local` mein link bhar deta hai.
+- Yeh khud database, Cloudflare link, website aur worker chalata hai, aur link ki setting khud website ko de deta hai (koi file nahi badalti).
 - 1–2 minute mein bada box aayega: **DEMO LINK**, login aur password. Wahi link clinic wale ko bhejiye.
 - Doosri clinic dikhani ho: `npm run demo -- demo-small` (ya `demo-large`).
 - Window **khuli rakhiye**. Laptop sleep ya band hua to link band.
-- Demo khatam: usi window mein **Ctrl + C**. Sab band ho jaata hai, `.env.local` hat jaati hai aur link kaam karna band kar deta hai.
+- Demo khatam: usi window mein **Ctrl + C**. Sab band ho jaata hai aur link kaam karna band kar deta hai.
 - Har baar link **naya** hota hai.
 - Super Admin (`/admin`) is link par nahi khulta; use laptop par `admin.localhost:3000` par dikhaiye.
 - Pehle se `npm run dev` chal raha ho to use band kijiye, warna "Port 3000 is already in use" aayega.

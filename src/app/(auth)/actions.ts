@@ -35,6 +35,8 @@ async function assertBelongsHere(userId: string): Promise<string | null> {
     const staff = await createTenantContainer(tenant.db).repos.staff.findByUserId(userId);
     return staff?.active ? "/dashboard" : null;
   }
+  // One-client install (SINGLE_TENANT): the platform console is served on this same address.
+  if (env().SINGLE_TENANT && host.kind === "platform" && user.platformRole) return "/admin";
   if (user.platformRole && (await repos.support.activeGrant(tenant.client.id, userId, new Date()))) return "/dashboard";
   return null;
 }
