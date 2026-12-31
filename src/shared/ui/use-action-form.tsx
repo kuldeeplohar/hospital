@@ -10,8 +10,13 @@ import { Button } from "./button";
 import { Field, Textarea } from "./form-controls";
 import { Alert } from "./display";
 
+/**
+ * 32 random hex characters. Uses getRandomValues, not randomUUID: browsers offer randomUUID only on
+ * https and localhost, so on a plain-http address (a test server by IP) every form would crash.
+ */
 export function newIdempotencyKey(): string {
-  return crypto.randomUUID().replace(/-/g, "");
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 interface Options<TValues extends FieldValues, TData> {
