@@ -18,6 +18,9 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const requestId = crypto.randomUUID();
   const isDev = process.env.NODE_ENV !== "production";
+  // Asking the browser to upgrade every request to https only makes sense when the site is served
+  // over https; on a plain-http address (a test server by IP) it would block every script and style.
+  const httpsSite = (process.env.APP_URL ?? "").startsWith("https://");
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -33,7 +36,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    ...(!isDev && httpsSite ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const hostname = (request.headers.get("host") ?? "").split(":")[0]?.toLowerCase() ?? "";
