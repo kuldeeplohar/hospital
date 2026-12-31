@@ -1,12 +1,40 @@
 # Production stack for Dokploy (Compose app). Guide: docs/dokploy-deploy-hinglish.md
 #
 # In Dokploy: Create Service -> Compose -> Git source, Compose Path: ./docker-compose.dokploy.yml
-# Fill the Environment tab from .env.dokploy.example. Dokploy writes it to .env next to this
-# file; every app service reads it with env_file. Add domains in the UI on service "web",
+# Fill the Environment tab from .env.dokploy.example. Add domains in the UI on service "web",
 # container port 3000.
+#
+# Every setting is passed with ${VAR} on purpose: Compose fills these from Dokploy's Environment
+# tab, and a missing required one stops the deploy with a clear message before anything starts.
+# (Do not rely on env_file here; on some Dokploy setups its values never reach the containers.)
 #
 # PostgreSQL holds everything (clients, patients and uploaded files), so the named volume
 # "pgdata" is the one thing to back up. The database is not published on any port.
+x-app-env: &app_env
+  NODE_ENV: production
+  APP_URL: ${APP_URL:?Set APP_URL in the Environment tab}
+  AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in the Environment tab}
+  ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:?Set ENCRYPTION_KEYS in the Environment tab}
+  CONTROL_DATABASE_URL: postgresql://setu:${POSTGRES_PASSWORD}@db:5432/setu_control
+  TENANT_DATABASE_ADMIN_URL: postgresql://setu:${POSTGRES_PASSWORD}@db:5432/postgres
+  TRUST_PROXY: ${TRUST_PROXY:-true}
+  SINGLE_TENANT: ${SINGLE_TENANT:-false}
+  SINGLE_TENANT_SLUG: ${SINGLE_TENANT_SLUG:-}
+  AUTH_ALLOWED_HOSTS: ${AUTH_ALLOWED_HOSTS:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  TENANT_POOL_MAX: ${TENANT_POOL_MAX:-50}
+  TENANT_POOL_CONNECTIONS: ${TENANT_POOL_CONNECTIONS:-5}
+  TENANT_POOL_IDLE_MS: ${TENANT_POOL_IDLE_MS:-300000}
+  WHATSAPP_PANEL_BASE_URL: ${WHATSAPP_PANEL_BASE_URL:-https://backend-v2.synqer.io}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  MAIL_FROM: ${MAIL_FROM:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  VIDEO_PROVIDER: ${VIDEO_PROVIDER:-}
+  VIDEO_JITSI_BASE_URL: ${VIDEO_JITSI_BASE_URL:-}
+
 services:
   db:
     image: postgres:17
@@ -27,10 +55,7 @@ services:
   # database and every client database to the latest migration, then exits.
   migrate:
     build: { context: ., target: worker }
-    env_file: .env
-    environment: &db_urls
-      CONTROL_DATABASE_URL: postgresql://setu:${POSTGRES_PASSWORD}@db:5432/setu_control
-      TENANT_DATABASE_ADMIN_URL: postgresql://setu:${POSTGRES_PASSWORD}@db:5432/postgres
+    environment: *app_env
     command: ["sh", "-c", "npm run control:migrate && npm run tenant:migrate"]
     restart: "no"
     depends_on:
@@ -38,8 +63,7 @@ services:
 
   web:
     build: { context: ., target: web }
-    env_file: .env
-    environment: *db_urls
+    environment: *app_env
     restart: unless-stopped
     expose: ["3000"]
     healthcheck:
@@ -54,8 +78,7 @@ services:
   # Background jobs: WhatsApp outbox and reminders, slot holds, no-shows, daily IPD charges.
   worker:
     build: { context: ., target: worker }
-    env_file: .env
-    environment: *db_urls
+    environment: *app_env
     restart: unless-stopped
     depends_on:
       migrate: { condition: service_completed_successfully }

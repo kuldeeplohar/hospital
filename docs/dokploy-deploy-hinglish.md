@@ -144,9 +144,9 @@ Domain sirf `www.citycare.in` jodiye. Is mode mein Super Admin bhi usi address p
 
 | Dikkat | Kya dekhein |
 |---|---|
-| Deploy fail, "Set POSTGRES_PASSWORD" | Environment tab mein `POSTGRES_PASSWORD` khaali hai |
+| Deploy fail, "Set POSTGRES_PASSWORD / APP_URL / AUTH_SECRET / ENCRYPTION_KEYS in the Environment tab" | Environment tab mein woh line nahi hai ya khaali hai. Format `NAAM=value`, bina space aur quotes |
 | `migrate` fail | Uske logs. Aksar `ENCRYPTION_KEYS` ya `AUTH_SECRET` ka format galat hota hai |
 | Build beech mein ruk gaya / "killed" | RAM kam hai. 8 GB VPS lijiye ya swap jodiye |
 | Domain par "404 page not found" (Traefik) | Domain jodne ke baad redeploy nahi kiya, ya DNS abhi faila nahi |
 | Clinic address par "Clinic not found" | Super Admin mein us slug ki clinic bani hai? Domain sahi slug par hai? |
-| `.env` ki values app tak nahi pahunchi | Environment tab mein "Create .env file" chalu hona chahiye |
+| Log mein "APP_URL: expected string, received undefined" | Purani compose file chal rahi hai. GitHub par latest code push hai? Phir dobara Deploy kijiye |
