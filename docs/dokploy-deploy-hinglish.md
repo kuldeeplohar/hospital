@@ -107,6 +107,12 @@ npm run platform:super-admin -- --email aapka@email.com --name "Aapka Naam"
 3. Password poochha jaayega (type karte waqt dikhega nahi), do baar daaliye. Kam se kam 12 akshar.
 4. Ab `https://admin.clinicsetu.in/login` par login kijiye. Pehli baar **two-step setup** (Authenticator app) maanga jaayega.
 
+**Password bhool gaye?** `worker` container mein yeh chalaiye. Naya password poochha jaayega, aur purane saare login band ho jaayenge (two-step waisa hi rahega):
+
+```bash
+npm run platform:super-admin -- --email aapka@email.com --reset-password
+```
+
 ## 9. Pehli clinic
 
 Admin panel → **New client** → naam, slug (jaise `citycare`), type, owner ka email aur password. Phir step 7 ki tarah `citycare.clinicsetu.in` Dokploy mein jodiye aur redeploy kijiye. Owner `https://citycare.clinicsetu.in/login` par login karega.
