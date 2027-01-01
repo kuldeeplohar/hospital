@@ -3,9 +3,10 @@
  *
  *   npm run platform:super-admin -- --email you@example.com --name "Your Name"
  *
- * Forgotten password (sets a new one and signs the account out everywhere):
+ * One command for both cases (creates the super admin if the email has no account yet,
+ * otherwise sets a new password and signs the account out everywhere):
  *
- *   npm run platform:super-admin -- --email you@example.com --reset-password
+ *   npm run platform:super-admin -- --email you@example.com --name "Your Name" --reset-password
  *
  * The password is asked for on the terminal (not shown, not stored in shell
  * history), or read from SUPER_ADMIN_PASSWORD when set. Running it again for an
@@ -52,16 +53,26 @@ async function main() {
   const container = controlContainer();
   const existing = await container.repos.users.findByEmail(email);
 
+  const name = arg("name")?.trim();
+
   if (flag("reset-password")) {
-    if (!existing?.platformRole) throw new Error("No platform account with this email. Check the email, or create one without --reset-password.");
-    await identityService.setPassword(existing.id, await askNewPassword());
+    if (existing && !existing.platformRole) {
+      throw new Error("This email belongs to a clinic staff account, not a platform account. Use another email for the super admin.");
+    }
+    const password = await askNewPassword();
+    if (!existing) {
+      const created = await identityService.ensureUser({ email, name: name || "Super Admin", password });
+      await container.repos.users.setPlatformRole(created.userId, "SUPER_ADMIN");
+      console.log(`Super admin created: ${email}. Sign in on the admin address; two-step setup is asked at the first sign-in.`);
+      process.exit(0);
+    }
+    await identityService.setPassword(existing.id, password);
     // Sign out everywhere: whoever had a session with the old password loses it.
     const { count } = await controlDb().session.deleteMany({ where: { userId: existing.id } });
     console.log(`New password set for ${email}; ${count} session(s) signed out. Two-step verification is unchanged.`);
     process.exit(0);
   }
 
-  const name = arg("name")?.trim();
   if (!name) throw new Error('Pass --name "Your Name"');
   let userId: string;
   if (existing) {

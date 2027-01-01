@@ -107,11 +107,13 @@ npm run platform:super-admin -- --email aapka@email.com --name "Aapka Naam"
 3. Password poochha jaayega (type karte waqt dikhega nahi), do baar daaliye. Kam se kam 12 akshar.
 4. Ab `https://admin.clinicsetu.in/login` par login kijiye. Pehli baar **two-step setup** (Authenticator app) maanga jaayega.
 
-**Password bhool gaye?** `worker` container mein yeh chalaiye. Naya password poochha jaayega, aur purane saare login band ho jaayenge (two-step waisa hi rahega):
+**Password bhool gaye? (ya ek hi command se banana/badalna ho)** VPS terminal mein yeh chalaiye. Is email ka Super Admin na ho to ban jaayega, ho to naya password lag jaayega aur purane saare login band ho jaayenge (two-step waisa hi rahega):
 
 ```bash
-npm run platform:super-admin -- --email aapka@email.com --reset-password
+sudo docker exec -e SUPER_ADMIN_PASSWORD='NayaPassword@2027' -it hospital-hospital-w7dmkb-worker-1 npm run platform:super-admin -- --email aapka@email.com --name "Super Admin" --reset-password
 ```
+
+Password single quotes mein rakhiye (12+ akshar). Baad mein `history -c` chalakar history saaf kar dijiye. `-e SUPER_ADMIN_PASSWORD=...` hata denge to password chhupa hua poochha jaayega.
 
 ## 9. Pehli clinic
 
